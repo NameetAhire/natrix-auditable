@@ -74,11 +74,11 @@ are killed and a depth-9 enumeration covers 20,678 states. In the
 shipped proxy, two sightings open a canary, fifty clean observations
 promote a signature, the third sighting is blocked by the learned rule,
 and an operator proposal stays observed. Against forty adversarial
-candidates, none is promoted without canary evidence and ten of twenty
-are retired by one benign hit. The bound is explicit: CPPP cannot judge
-rule quality, and an inert rule passes. Inline cost is 0.34 ms median
-and 0.65 ms p95 over 9,700 requests, and detector ranking is
-corpus-conditional.
+candidates, none is promoted without canary evidence; of the twenty that
+receive canary evidence, ten are retired by one benign hit. The bound is
+explicit: CPPP cannot judge rule quality, and an inert rule passes.
+Inline cost is 0.336 ms median and 0.654 ms p95 over 9,700 requests, and
+detector ranking is corpus-conditional.
 \end{abstract}
 
 \begin{keyword}
@@ -118,9 +118,8 @@ code path that writes policy. The only way a learned pattern can reach
 enforcement is the Candidate Policy Promotion Protocol (CPPP), a
 finite-state protocol that requires an independent quorum of witnesses,
 a trust floor, and a canary pass with zero benign hits. CPPP is
-specified in TLA+, model-checked, mutation-tested, and, unlike the
-protocol described in our earlier draft, it is the protocol the shipped
-proxy actually runs: enforcement reads only
+specified in TLA+, model-checked, and mutation-tested, and it is the
+protocol the shipped proxy actually runs: enforcement reads only
 \texttt{policy.\allowbreak{}is\allowbreak{}Active(rule\allowbreak{}Id)}, and no learner writes the active set.
 
 That last point is the difference between a design paper and an
@@ -158,8 +157,8 @@ adversarial-proposer evaluation.} Forty candidates, including rules that
 would block benign traffic, measured against the protocol's claim that
 no single witness and no canary hit can reach enforcement. 6.
 \textbf{Context, honestly bounded.} The detector's ranking depends on
-the split protocol and the feature view; the inline path costs 0.34 ms
-median and 0.65 ms p95; and the deployment audit shows the enforced
+the split protocol and the feature view; the inline path costs 0.336 ms
+median and 0.654 ms p95; and the deployment audit shows the enforced
 decision is a conjunction that costs recall.
 
 \begin{quote}
@@ -920,8 +919,9 @@ leave-one-fold-out at FPR $\le$ 2\%, the deployment point, which
 was added after the plan was frozen and is recorded as a deviation. The
 frozen plan and the deviation list are in the repository; ``frozen''
 here means a project-level freeze on 2026-10-30, not a third-party
-preregistration. Confidence intervals are percentile bootstrap intervals
-with 2,000 resamples \citep{efron1993introduction}.
+preregistration. Confidence intervals are paired percentile bootstrap
+intervals over requests, with 2,000 resamples
+\citep{efron1993introduction}.
 
 \subsection{Matched operating points}\label{matched-operating-points}
 
@@ -1463,6 +1463,11 @@ a rule that is still useful. The model does not cover Byzantine agents,
 Sybil identities, model poisoning, or supply-chain compromise, and the
 audit chain assumes an uncompromised storage root.
 
+\textbf{Advisory model.} The LLM analyst's explanations and playbooks
+are not evaluated for correctness or usefulness. The claim is
+architectural: the analyst has no write path to enforcement, and the
+paper measures the protocol, not the quality of its advice.
+
 \textbf{Migration.} Importing pre-protocol rules as \texttt{observed}
 means a deployment loses learned protection until rules re-earn
 promotion. That is the intended trade, but it is a real operational cost
@@ -1499,7 +1504,8 @@ writes, disk logging, and containment side effects, and it does not
 measure concurrency, a load balancer, or TLS termination. The p95 is a
 component result, not a service-level guarantee. The poisoning harness
 is a policy-module experiment over a fixed synthetic corpus, and the
-deployment audit is 30 attack and 20 benign probes on one gateway.
+deployment audit is three runs of ten attack and ten benign probes on
+one gateway.
 
 \textbf{What evidence would settle the open claims.} A shadow-mode trial
 that scores live traffic without enforcing, over a pre-registered window
@@ -1522,15 +1528,15 @@ deterministic stack decides every verdict; and the only bridge from
 learned advice to policy is a model-checked protocol with quorum, trust,
 a canary that fails permanently on one benign hit, and a migration that
 demotes rather than inherits. The protocol is specified in TLA+, checked
-over thirteen invariants in two configurations, killed by none of nine
-mutants, re-implemented twice, and enforced in the shipped proxy: two
-sightings open a canary, fifty clean observations promote a signature,
-the next sighting is blocked by the learned rule, and an operator
-proposal stays a candidate. Forty adversarial candidates confirm that no
-single witness and no canary hit reaches enforcement, and the audit
-chain localises a tampered row. The bound is explicit and measured: an
-inert rule passes, because the protocol is a safety layer rather than a
-quality oracle.
+over thirteen invariants in two configurations, with nine of nine
+mutants killed, re-implemented twice, and enforced in the shipped proxy:
+two sightings open a canary, fifty clean observations promote a
+signature, the next sighting is blocked by the learned rule, and an
+operator proposal stays a candidate. Forty adversarial candidates
+confirm that no single witness and no canary hit reaches enforcement,
+and the audit chain localises a tampered row. The bound is explicit and
+measured: an inert rule passes, because the protocol is a safety layer
+rather than a quality oracle.
 
 The detector itself is reported with its conditions attached. Under a
 deployment-like split a lexical full-request baseline is stronger on all
@@ -1544,59 +1550,6 @@ trades 58 points of CSIC recall for zero false positives on the probe
 suite. The reusable output is the shape: name the authority, require
 independent evidence, make the trial refutable, never inherit trust, and
 keep the audit trail.
-
-\section{Reporting checklist}\label{reporting-checklist}
-
-The paper's reusable output is a reporting protocol, not only a result.
-Each item below corresponds to a measurement in this paper, and each is
-something the HTTP-detection literature usually leaves implicit.
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Name the authority.} State which component may change
-  enforcement, which may only propose, and what evidence a promotion
-  needs. A role diagram is not an authority graph.
-\item
-  \textbf{Report the promotion evidence, not only the outcome.} A rule
-  that is active should have a recorded quorum, trust value, canary
-  length, and hit count. Without them, ``the system learned a rule'' is
-  unfalsifiable.
-\item
-  \textbf{Make the trial refutable.} A canary that cannot fail is a
-  delay, not a test. State the observation count, the hit definition,
-  and whether a hit is permanent.
-\item
-  \textbf{Do not inherit trust on migration.} A pre-protocol active rule
-  is evidence that the rule existed, not that it passed. Report the
-  demotion and its operational cost.
-\item
-  \textbf{Report the audit chain and a tamper test.} An append-only log
-  that has never been tampered with in a test is an untested claim.
-\item
-  \textbf{Name the split protocol.} State P1 (deployment-like, endpoints
-  may recur) or P2 (endpoint-disjoint). A number without this label is
-  not interpretable, because the two protocols can differ by 26 points
-  on the same rows.
-\item
-  \textbf{Report the view baselines.} Give endpoint-only and
-  payload-only results next to the full-request result. The gap between
-  them is the size of the prior, and it is cheap to compute.
-\item
-  \textbf{Report the enforcement rule, not only the score.} A detector's
-  operating point is the predicate that produces the block decision. The
-  audit in this paper found the score and the predicate disagreeing on
-  every benign probe.
-\item
-  \textbf{Report latency with the harness.} Say whether the measurement
-  includes a transport hop, give the request count and warm-up, and say
-  what was excluded. Inference time alone is not an inline budget.
-\item
-  \textbf{Report the negative results in the same table.} A claim is
-  only checkable if the rows where the proposed system loses are
-  visible.
-\end{enumerate}
 
 \section*{Data availability}\label{data-availability}
 \addcontentsline{toc}{section}{Data availability}
@@ -1656,11 +1609,11 @@ process}\label{declaration-of-generative-ai-and-ai-assisted-technologies-in-the-
 \addcontentsline{toc}{section}{Declaration of generative AI and
 AI-assisted technologies in the manuscript preparation process}
 
-During the preparation of this work the authors used large language
-model assistants for code development, data-analysis scripting, and
-manuscript editing. After using these tools, the authors reviewed and
-edited the content as needed and take full responsibility for the
-content of the published article.
+During the preparation of this work the authors used DeepSeek, ChatGPT
+(OpenAI), Claude (Anthropic), and Gemini (Google) for code development,
+data-analysis scripting, and manuscript editing. After using these
+tools, the authors reviewed and edited the content as needed and take
+full responsibility for the content of the published article.
 
 \section*{Funding}\label{funding}
 \addcontentsline{toc}{section}{Funding}
@@ -1673,6 +1626,61 @@ in the public, commercial, or not-for-profit sectors.
 
 The authors thank the maintainers of the public HTTP corpora and the
 OpenAppSec project for making their data available for research.
+
+\section*{Appendix A. Reporting
+checklist}\label{appendix-a.-reporting-checklist}
+\addcontentsline{toc}{section}{Appendix A. Reporting checklist}
+
+The paper's reusable output is a reporting protocol, not only a result.
+Each item below corresponds to a measurement in this paper, and each is
+something the HTTP-detection literature usually leaves implicit.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Name the authority.} State which component may change
+  enforcement, which may only propose, and what evidence a promotion
+  needs. A role diagram is not an authority graph.
+\item
+  \textbf{Report the promotion evidence, not only the outcome.} A rule
+  that is active should have a recorded quorum, trust value, canary
+  length, and hit count. Without them, ``the system learned a rule'' is
+  unfalsifiable.
+\item
+  \textbf{Make the trial refutable.} A canary that cannot fail is a
+  delay, not a test. State the observation count, the hit definition,
+  and whether a hit is permanent.
+\item
+  \textbf{Do not inherit trust on migration.} A pre-protocol active rule
+  is evidence that the rule existed, not that it passed. Report the
+  demotion and its operational cost.
+\item
+  \textbf{Report the audit chain and a tamper test.} An append-only log
+  that has never been tampered with in a test is an untested claim.
+\item
+  \textbf{Name the split protocol.} State P1 (deployment-like, endpoints
+  may recur) or P2 (endpoint-disjoint). A number without this label is
+  not interpretable, because the two protocols can differ by 26 points
+  on the same rows.
+\item
+  \textbf{Report the view baselines.} Give endpoint-only and
+  payload-only results next to the full-request result. The gap between
+  them is the size of the prior, and it is cheap to compute.
+\item
+  \textbf{Report the enforcement rule, not only the score.} A detector's
+  operating point is the predicate that produces the block decision. The
+  audit in this paper found the score and the predicate disagreeing on
+  every benign probe.
+\item
+  \textbf{Report latency with the harness.} Say whether the measurement
+  includes a transport hop, give the request count and warm-up, and say
+  what was excluded. Inference time alone is not an inline budget.
+\item
+  \textbf{Report the negative results in the same table.} A claim is
+  only checkable if the rows where the proposed system loses are
+  visible.
+\end{enumerate}
 
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}

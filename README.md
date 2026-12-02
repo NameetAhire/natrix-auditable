@@ -10,11 +10,12 @@ It contains the shipped enforcement path, the policy protocol and its tests,
 the TLA+ model, experiment code and measured result files, the generated tables
 and figures, the 22-D ONNX gate, and the manuscript build.
 
-**Status (2026-12-02).** Version 1.1.0. It replaces 1.0.9, which supported a
-different manuscript; that version remains archived and nothing in it is cited
-here. Concept DOI: <https://doi.org/10.5281/zenodo.24435601>, which resolves to
-the latest archived version. Repository:
-<https://github.com/NameetAhire/natrix-auditable>.
+**Status (2026-12-02).** Version 1.1.1. It corrects the manuscript text in
+1.1.0 (conclusion wording, deployment-audit probe counts, and back-matter
+placement) without changing code or measured results. Versions 1.1.0 and 1.0.9
+remain archived; nothing in them is cited here. Concept DOI:
+<https://doi.org/10.5281/zenodo.24435601>, which resolves to the latest archived
+version. Repository: <https://github.com/NameetAhire/natrix-auditable>.
 
 ## What is included
 
