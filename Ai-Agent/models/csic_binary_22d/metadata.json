@@ -1,0 +1,46 @@
+{
+  "version": "csic-binary-v3-22d",
+  "trained_at": "2026-10-28T04:37:10Z",
+  "dataset": "CSIC 2010 (HTTP requests, binary Valid/Attack labels)",
+  "unique_requests": 34593,
+  "features": 22,
+  "feature_names": [
+    "payload_length",
+    "shannon_entropy",
+    "special_char_ratio",
+    "digit_ratio",
+    "uppercase_ratio",
+    "token_count",
+    "sql_keyword_score",
+    "xss_keyword_score",
+    "path_traversal_score",
+    "user_agent_anomaly",
+    "command_injection_score",
+    "hex_encoding_ratio",
+    "null_byte_score",
+    "param_pollution_count",
+    "html_tag_density",
+    "request_method_risk",
+    "suspicious_extension_flag",
+    "quote_count",
+    "angle_count",
+    "double_escape_count",
+    "max_value_special_ratio",
+    "max_value_length"
+  ],
+  "label_map": {
+    "0": "CLEAN",
+    "1": "ATTACK"
+  },
+  "algorithm": "RandomForestClassifier",
+  "hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "max_features": null
+  },
+  "class_weight": "none",
+  "decision_threshold": 0.5,
+  "role": "Binary clean-vs-attack gate. Official 22-D model. Matches the v3 runtime contract.",
+  "note": "Trained on all unique CSIC requests. Held-out metrics in csic_evaluation_results.json."
+}

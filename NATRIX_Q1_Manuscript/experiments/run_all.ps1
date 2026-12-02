@@ -1,68 +1,94 @@
-# Reproduce the NATRIX Q1 experiment set (PowerShell, Windows).
-#
-# Prerequisites:
-#   * Python 3.11+ with requirements installed;
-#   * Node 18+ (tested on Node 22) for the latency benchmark;
-#   * the ONNX serving adapter running on 127.0.0.1:5001:
-#       python experiments/scripts/serve_gate.py --port 5001
-#
-# Every command is idempotent: outputs are overwritten under
-# experiments/results/ and artifacts/feature_selection/.
+<#
+    Ordered pipeline for the NATRIX evidence.
 
-$ErrorActionPreference = "Stop"
-Set-Location (Split-Path -Parent $PSScriptRoot)
+    Usage, from this directory or the package root:
+        .\experiments\run_all.ps1                  # protocol, formal, latency, tables
+        .\experiments\run_all.ps1 -WithCorpora     # also rebuild the detection results
+        .\experiments\run_all.ps1 -SkipFormal      # protocol and latency only
 
-Write-Host "== 1. feature audit (CSIC) =="
-python experiments/scripts/audit_univariate.py
-python experiments/scripts/audit_model.py
+    -WithCorpora needs the raw corpora under data/raw/ (see data/README.md).
+    TLC is skipped when tools/tla2tools.jar or the bundled JRE is absent.
 
-Write-Host "== 2. leave-one-feature-out ablation =="
-python experiments/scripts/evaluate_featuresets.py --out ablation_csic
+    Node dependencies: cd ..\Ai-Agent\proxy; npm install
+#>
+param(
+    [switch]$WithCorpora,
+    [switch]$SkipFormal
+)
 
-Write-Host "== 3. merge drop evidence =="
-python experiments/scripts/merge_drop_evidence.py
-python experiments/scripts/write_drop_appendix.py
+$ErrorActionPreference = 'Stop'
+# The paper evaluates the 22-D contract; the code default is the earlier 20-D
+# export, which this package does not ship.
+$env:NATRIX_GATE_CONTRACT = 'v3'
 
-Write-Host "== 4. v4 candidate screening =="
-python experiments/scripts/screen_candidates.py
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Split-Path -Parent $here            # NATRIX_Q1_Manuscript
+$pkg = Split-Path -Parent $root             # package or workspace root
+$ai = Join-Path $pkg 'Ai-Agent'
 
-Write-Host "== 5. candidate extraction cost and v4 finalisation =="
-python experiments/scripts/measure_candidate_cost.py
-python experiments/scripts/finalize_v4.py
+function Step([string]$name, [scriptblock]$body) {
+    Write-Host "== $name" -ForegroundColor Cyan
+    & $body
+    if ($LASTEXITCODE -ne 0) { throw "$name failed (exit $LASTEXITCODE)" }
+}
 
-Write-Host "== 6. headline v3 vs v4 (nested thresholds, 3 seeds) =="
-python experiments/scripts/compare_v3_v4.py
-python experiments/scripts/calibrate_thresholds.py
+Push-Location $root
+try {
+    Step 'protocol: state machine (25)' { node (Join-Path $ai 'proxy\policy\test_cppp.js') }
+    Step 'protocol: audit store (13)'   { node (Join-Path $ai 'proxy\policy\test_store.js') }
+    Step 'adversarial proposer'         { node (Join-Path $ai 'proxy\policy\test_poisoning.js') }
+    Step 'end-to-end enforcement'       { node (Join-Path $ai 'proxy\policy\test_e2e.js') }
 
-Write-Host "== 7. in-distribution corpora (P1/P2, threshold 0.5) =="
-python experiments/scripts/evaluate_corpora.py --corpora csic ecml srbh --protocols P1 P2
+    if (-not $SkipFormal) {
+        Step 'formal: property tests' { python -m pytest experiments\tests\test_formal.py -q }
 
-Write-Host "== 7b. cross-fitted corpus threshold sensitivity =="
-python experiments/scripts/calibrate_corpora.py
+        $tla = Join-Path $root 'tools\tla2tools.jar'
+        $java = Join-Path $root 'tools\jre17\jdk-17.0.20.1+1-jre\bin\java.exe'
+        if ((Test-Path $tla) -and (Test-Path $java)) {
+            Step 'formal: mutants' { python artifacts\formal\mutation_test.py }
+            Push-Location artifacts\formal
+            try {
+                Step 'TLC: one rule'  { & $java -XX:+UseParallelGC -cp $tla tlc2.TLC -config Cppp_small.cfg -workers 4 Cppp.tla }
+                Step 'TLC: two rules' { & $java -XX:+UseParallelGC -cp $tla tlc2.TLC -config Cppp_two.cfg -workers 4 Cppp.tla }
+            } finally { Pop-Location }
+        } else {
+            Write-Host '   skip mutants and TLC: tools\tla2tools.jar or tools\jre17 not present' -ForegroundColor Yellow
+        }
+    }
 
-Write-Host "== 8. cross-corpus transfer and WCP =="
-python experiments/scripts/evaluate_transfer.py
+    Step 'latency: in-process ONNX' {
+        node experiments\scripts\latency_bench.js `
+            experiments\results\latency\latency_inputs.json `
+            experiments\results\latency\latency_report.json
+    }
 
-Write-Host "== 9. SHAP audit =="
-python experiments/scripts/audit_shap.py
+    if ($WithCorpora) {
+        if (-not (Test-Path data\raw)) { throw 'data\raw is missing; see data\README.md' }
+        Step 'corpora: SR-BH and WCP' { python experiments\scripts\build_srbh_requests.py; python experiments\scripts\build_openappsec.py }
+        Step 'corpora: calibration'   { python experiments\scripts\calibrate_corpora.py }
+        Step 'detection: P1 and P2'   {
+            python experiments\scripts\evaluate_corpora.py --corpora csic ecml srbh --protocols P1 P2 --operating-points
+        }
+        Step 'detection: views' {
+            python experiments\scripts\natrix_views.py --corpus csic --protocol P1
+            python experiments\scripts\natrix_views.py --corpus srbh20k --protocol P1
+        }
+        Step 'detection: detector table' { python experiments\scripts\compare_detectors.py --corpus csic }
+        Step 'detection: deployment boundary' { python experiments\scripts\deployment_boundary.py }
+    }
 
-Write-Host "== 10. secondary learners =="
-python experiments/scripts/evaluate_learners.py
+    Step 'tables' {
+        python experiments\scripts\make_short_detector_table.py
+        python experiments\scripts\make_revision_tables.py
+        python experiments\scripts\make_revision_figures.py
+        python experiments\scripts\make_result_tables.py
+    }
 
-Write-Host "== 11. cross-corpus feature replication =="
-python experiments/scripts/audit_cross_corpus.py
+    Step 'manuscript' {
+        python paper\build_manuscript.py --source paper\manuscript_jisa.md --stem NATRIX_jisa
+    }
 
-Write-Host "== 12. formal verification =="
-python -m pytest experiments/tests/test_formal.py -v
-
-Write-Host "== 13. end-to-end latency (service must be running) =="
-node experiments/scripts/latency_bench.js
-
-Write-Host "== 14. result tables =="
-python experiments/scripts/make_result_tables.py
-
-Write-Host "== 15. result and architecture figures =="
-python experiments/scripts/make_figures.py
-python experiments/scripts/make_architecture_figure.py
-
-Write-Host "All experiments complete."
+    Write-Host 'done' -ForegroundColor Green
+} finally {
+    Pop-Location
+}

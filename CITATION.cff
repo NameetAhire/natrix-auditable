@@ -1,14 +1,18 @@
 cff-version: 1.2.0
 message: "If you use this artifact, please cite the manuscript and the repository."
-title: "NATRIX: Endpoint Priors, Split Protocols, and Deployment Audits in Inline HTTP Attack Detection"
+title: "NATRIX: A Model-Checked Promotion Protocol for Advisory AI in Inline HTTP Attack Detection"
 abstract: >-
-  Reproducibility package for a benchmark-validity study of inline HTTP attack
-  detection. The package contains the endpoint-disjoint evaluation protocol and
-  the paired interaction analysis, the feature-admission gates, the CPPP
-  promotion protocol and TLA+ model, lexical and character-CNN baselines, CRS
-  replay results, the v3-D positive control, the deployment audit ledger, and
-  the manuscript build pipeline. All reported results are from public labelled
-  HTTP corpora; no production or shadow-mode traffic is included.
+  Reproducibility package for a study of how learned defences change their own
+  enforcement policy. The package contains the Candidate Policy Promotion
+  Protocol (CPPP), its TLA+ specification and TLC logs, a mutation suite, an
+  exhaustive breadth-first check of the implementation, an adversarial-proposer
+  experiment, and an end-to-end HTTP test that drives a canary to promotion
+  through the shipped proxy. It also contains the 22-D feature extractor and
+  ONNX gate, corpus evaluation code and result files for the deployment-like and
+  endpoint-disjoint protocols, the view ablation, the inline latency benchmark,
+  the deployment-boundary analysis, and the manuscript build. All reported
+  results are from public labelled HTTP corpora and local replay; no production
+  or shadow-mode traffic is included.
 type: software
 authors:
   - family-names: Ahire
@@ -17,17 +21,16 @@ authors:
   - family-names: Ambawade
     given-names: D. D.
     affiliation: "Department of Computer Science and Engineering, Sardar Patel Institute of Technology, Mumbai 400058, India"
-version: "1.0.9"
-date-released: "2026-11-27"
+version: "1.1.0"
+date-released: "2026-12-02"
 doi: "10.5281/zenodo.24435601"
 keywords:
   - web application firewall
   - HTTP attack detection
-  - feature selection
-  - feature admission
+  - policy promotion
   - TLA+
   - formal verification
-  - endpoint-disjoint evaluation
+  - inline latency
   - reproducibility
 repository-code: "https://github.com/NameetAhire/natrix-auditable"
 url: "https://github.com/NameetAhire/natrix-auditable"

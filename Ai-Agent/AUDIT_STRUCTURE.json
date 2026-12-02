@@ -1,0 +1,1099 @@
+{
+  "agents/risk_scoring_agent.js": {
+    "lines": 46,
+    "imports": [
+      "proxy/event_bus.js"
+    ],
+    "missing": [],
+    "exports": [
+      "riskAgent"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "agents/threat_intel_agent.js": {
+    "lines": 45,
+    "imports": [
+      "proxy/event_bus.js"
+    ],
+    "missing": [],
+    "exports": [
+      "ThreatIntelAgent"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "attack_bruteforce.py": {
+    "lines": 103,
+    "imports": [
+      "urllib.request",
+      "urllib.error",
+      "json",
+      "time",
+      "random",
+      "threading",
+      "argparse"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "2: Brute Force Attack \u2014 Credential Stuffing Simulation",
+      "3: Simulates realistic phased brute force: single-IP probe \u2192 distributed burst \u2192 adaptive retry.",
+      "17: parser = argparse.ArgumentParser(description=\"Brute Force / Credential Stuffing Simulator\")"
+    ]
+  },
+  "attack_orchestrator.py": {
+    "lines": 544,
+    "imports": [
+      "urllib.request",
+      "urllib.parse",
+      "json",
+      "time",
+      "random",
+      "threading",
+      "argparse",
+      "sys"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "attack_sqli.py": {
+    "lines": 151,
+    "imports": [
+      "urllib.request",
+      "urllib.parse",
+      "urllib.error",
+      "json",
+      "time",
+      "random",
+      "threading",
+      "argparse"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "3: Simulates a realistic SQLi attack progressing from manual probing",
+      "19: parser = argparse.ArgumentParser(description=\"SQL Injection Attack Simulator\")"
+    ]
+  },
+  "attack_xss.py": {
+    "lines": 127,
+    "imports": [
+      "urllib.request",
+      "urllib.parse",
+      "urllib.error",
+      "json",
+      "time",
+      "random",
+      "threading",
+      "argparse"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "3: Simulates realistic XSS probing with escalation from reflected to stored payloads.",
+      "18: parser = argparse.ArgumentParser(description=\"XSS Attack Simulator\")"
+    ]
+  },
+  "benchmark_natrix.py": {
+    "lines": 271,
+    "imports": [
+      "sys",
+      "io",
+      "time",
+      "json",
+      "math",
+      "random",
+      "threading",
+      "urllib.request",
+      "urllib.parse",
+      "os",
+      "psutil"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "dashboard/eslint.config.mjs": {
+    "lines": 18,
+    "imports": [],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "dashboard/next-env.d.ts": {
+    "lines": 6,
+    "imports": [],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "dashboard/next.config.mjs": {
+    "lines": 21,
+    "imports": [],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "dashboard/postcss.config.mjs": {
+    "lines": 7,
+    "imports": [],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "dashboard/src/app/layout.tsx": {
+    "lines": 65,
+    "imports": [],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "dashboard/src/app/page.tsx": {
+    "lines": 3181,
+    "imports": [],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "618: // \u2500\u2500\u2500 Live \"brain activity\" state (0% simulation \u2014 real telemetry driven) \u2500\u2500\u2500",
+      "1327: placeholder=\"Username\"",
+      "1338: placeholder=\"Password\"",
+      "1348: placeholder=\"Required if the proxy sets NATRIX_ADMIN_KEY\"",
+      "1415: placeholder=\"Search threats, IPs, rules\u2026\"",
+      "3001: placeholder={newRuleType === 'WAF_PATTERN' ? 'e.g., UNION SELECT' : newRuleType === 'IP' ? 'e.g., 185.220.101.",
+      "3007: placeholder=\"Reason for manual policy deployment\u2026\"",
+      "3076: placeholder=\"e.g., nameetahire.vercel.app or myclient.com\"",
+      "3091: placeholder=\"e.g., https://nameetahire.vercel.app\"",
+      "3097: placeholder=\"e.g., Nameet Portfolio or Enterprise Client\"",
+      "3127: placeholder=\"e.g. client_portfolio\" className=\"field-input mono\" />",
+      "3132: placeholder=\"e.g. pass1234\" className=\"field-input mono\" />"
+    ]
+  },
+  "demo_ransomware.py": {
+    "lines": 319,
+    "imports": [
+      "urllib.request",
+      "urllib.parse",
+      "urllib.error",
+      "json",
+      "time",
+      "sys",
+      "argparse"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "125: login_sqli = {\"username\": \"' OR 1=1 --\", \"password\": \"hacked\"}",
+      "152: \"d.innerHTML='<h1 style=\\\\'font-size:36px;color:#ff0000;text-shadow:0 0 20px #ff0000;margin:0 0 15px;font-weig",
+      "218: login_sqli = {\"username\": \"' OR 1=1 --\", \"password\": \"hacked\"}"
+    ]
+  },
+  "experiments/benchmark_natrix.py": {
+    "lines": 271,
+    "imports": [
+      "sys",
+      "io",
+      "time",
+      "json",
+      "math",
+      "random",
+      "threading",
+      "urllib.request",
+      "urllib.parse",
+      "os",
+      "psutil"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "experiments/plot_results.py": {
+    "lines": 78,
+    "imports": [
+      "os",
+      "matplotlib.pyplot",
+      "numpy"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "experiments/run_ablation.py": {
+    "lines": 35,
+    "imports": [
+      "os",
+      "csv"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "experiments/train_models.py": {
+    "lines": 66,
+    "imports": [
+      "os",
+      "csv",
+      "numpy"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "federated_learning/client_node.py": {
+    "lines": 37,
+    "imports": [
+      "os",
+      "json",
+      "numpy",
+      "sklearn.ensemble",
+      "feature_extractor"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "9: Simulates a NetGuard AI Proxy Node running at a specific Enterprise site (e.g. AWS, Azure, On-Prem)."
+    ]
+  },
+  "federated_learning/federated_server.py": {
+    "lines": 175,
+    "imports": [
+      "http.server",
+      "json",
+      "os",
+      "time",
+      "numpy"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "138: # Simulated aggregated global feature importance weights"
+    ]
+  },
+  "federated_learning/run_federated_demo.py": {
+    "lines": 60,
+    "imports": [
+      "sys",
+      "os",
+      "client_node",
+      "federated_server"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "master_ai_attacker.py": {
+    "lines": 65,
+    "imports": [
+      "os",
+      "time",
+      "sys",
+      "subprocess"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/benchmark_features.py": {
+    "lines": 138,
+    "imports": [
+      "json",
+      "os",
+      "statistics",
+      "sys",
+      "time",
+      "feature_registry"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/build_feature_contract.py": {
+    "lines": 96,
+    "imports": [
+      "__future__",
+      "csv",
+      "json",
+      "pathlib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/build_gate_parity_cases.py": {
+    "lines": 75,
+    "imports": [
+      "__future__",
+      "json",
+      "sys",
+      "pathlib",
+      "numpy",
+      "common",
+      "joblib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/compare_feature_sets.py": {
+    "lines": 241,
+    "imports": [
+      "argparse",
+      "json",
+      "os",
+      "time",
+      "collections",
+      "numpy",
+      "sklearn.ensemble",
+      "sklearn.metrics",
+      "sklearn.model_selection",
+      "feature_registry",
+      "train_v2"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/csic_evaluation.py": {
+    "lines": 1568,
+    "imports": [
+      "__future__",
+      "argparse",
+      "json",
+      "math",
+      "os",
+      "re",
+      "sys",
+      "time",
+      "urllib.parse",
+      "collections",
+      "dataclasses",
+      "typing",
+      "numpy",
+      "feature_registry",
+      "sklearn.ensemble",
+      "sklearn.metrics",
+      "sklearn.model_selection",
+      "joblib",
+      "dataclasses",
+      "joblib",
+      "joblib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "403: dummy = np.zeros((len(y), 1), dtype=np.uint8)",
+      "405: for fold, (_, test_index) in enumerate(splitter.split(dummy, y, groups)):"
+    ]
+  },
+  "ml_engine/feature_extractor.py": {
+    "lines": 42,
+    "imports": [
+      "feature_registry"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/feature_registry.py": {
+    "lines": 483,
+    "imports": [
+      "math",
+      "re",
+      "json",
+      "os",
+      "urllib.parse",
+      "collections"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "158: 'hex_encoding_ratio': 'Fraction of payload characters consumed by %XX, \\\\xXX or \\\\uXXXX escapes.',"
+    ]
+  },
+  "ml_engine/feature_screening_28d.py": {
+    "lines": 126,
+    "imports": [
+      "json",
+      "os",
+      "sys",
+      "urllib.parse",
+      "numpy",
+      "sklearn.ensemble",
+      "sklearn.model_selection",
+      "csic_evaluation"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/feature_screening_audit.py": {
+    "lines": 67,
+    "imports": [
+      "collections",
+      "json",
+      "re",
+      "sys",
+      "urllib.parse",
+      "csic_evaluation",
+      "numpy"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/feature_screening_correlation.py": {
+    "lines": 53,
+    "imports": [
+      "sys",
+      "numpy",
+      "urllib.parse",
+      "csic_evaluation",
+      "json"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/full_evaluation.py": {
+    "lines": 730,
+    "imports": [
+      "json",
+      "os",
+      "time",
+      "collections",
+      "joblib",
+      "numpy",
+      "sklearn.ensemble",
+      "sklearn.metrics",
+      "sklearn.model_selection",
+      "feature_registry",
+      "train_v2"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/generate_parity_fixtures.py": {
+    "lines": 224,
+    "imports": [
+      "json",
+      "os",
+      "sys",
+      "feature_registry"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/model_service.py": {
+    "lines": 435,
+    "imports": [
+      "http.server",
+      "json",
+      "math",
+      "os",
+      "glob",
+      "feature_registry",
+      "joblib",
+      "joblib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/test_pipeline.py": {
+    "lines": 270,
+    "imports": [
+      "gc",
+      "json",
+      "os",
+      "statistics",
+      "sys",
+      "tempfile",
+      "time",
+      "feature_registry",
+      "feature_extractor",
+      "joblib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/train_gate_20d.py": {
+    "lines": 273,
+    "imports": [
+      "__future__",
+      "json",
+      "sys",
+      "time",
+      "pathlib",
+      "numpy",
+      "common",
+      "sklearn.metrics",
+      "sklearn.model_selection",
+      "sklearn.metrics",
+      "skl2onnx",
+      "skl2onnx.common.data_types",
+      "onnxruntime",
+      "joblib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/train_model.py": {
+    "lines": 65,
+    "imports": [
+      "os",
+      "json",
+      "feature_extractor",
+      "sklearn.ensemble",
+      "joblib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/train_v1.py": {
+    "lines": 89,
+    "imports": [
+      "os",
+      "json",
+      "time",
+      "feature_extractor",
+      "sklearn.ensemble",
+      "joblib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "ml_engine/train_v2.py": {
+    "lines": 273,
+    "imports": [
+      "os",
+      "json",
+      "time",
+      "collections",
+      "feature_extractor",
+      "datasets",
+      "feature_registry",
+      "sklearn.ensemble",
+      "sklearn.metrics",
+      "joblib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "pcap_trainer.py": {
+    "lines": 429,
+    "imports": [
+      "sqlite3",
+      "os",
+      "sys",
+      "argparse",
+      "time",
+      "datetime",
+      "scapy.all"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "110: \"198.51.100\", # IANA documentation range (used in attack simulations)",
+      "111: \"203.0.113\",  # IANA documentation range (APAC attack simulation)"
+    ]
+  },
+  "proxy/ai_engine.js": {
+    "lines": 320,
+    "imports": [
+      "fs",
+      "path"
+    ],
+    "missing": [
+      "proxy/soc.config"
+    ],
+    "exports": [
+      "getActiveAIProviderInfo",
+      "runThreatIntelligenceAI",
+      "loadPrompt"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/benchmark_feature_extractor.js": {
+    "lines": 132,
+    "imports": [
+      "fs",
+      "path",
+      "proxy/feature_extractor.js"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/db.js": {
+    "lines": 298,
+    "imports": [
+      "better-sqlite3",
+      "@libsql/client",
+      "path",
+      "bcryptjs"
+    ],
+    "missing": [],
+    "exports": [
+      "localDb"
+    ],
+    "routes": [],
+    "flags": [
+      "271: const placeholders = cols.map(() => '?').join(', ');",
+      "272: const insertSql = `INSERT OR IGNORE INTO ${table} (${cols.join(', ')}) VALUES (${placeholders})`;"
+    ]
+  },
+  "proxy/event_bus.js": {
+    "lines": 95,
+    "imports": [
+      "events",
+      "redis"
+    ],
+    "missing": [],
+    "exports": [
+      "eventBus"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/feature_extractor.js": {
+    "lines": 549,
+    "imports": [],
+    "missing": [],
+    "exports": [
+      "FEATURE_NAMES",
+      "V1_FEATURE_NAMES",
+      "V2_FEATURE_NAMES",
+      "V3_FEATURE_NAMES",
+      "FEATURE_GROUPS",
+      "FEATURE_DESCRIPTIONS",
+      "FEATURE_RISK_THRESHOLD",
+      "METHOD_RISK_WEIGHTS",
+      "MAX_PAYLOAD_CHARS",
+      "calculateShannonEntropy",
+      "codePointLength",
+      "pythonUnquote",
+      "extractFeatures",
+      "featureDictToVector",
+      "buildPayloadFromRequest",
+      "stripGatewayPrefix",
+      "extractFeatureBundle",
+      "scoreFeatureRisk"
+    ],
+    "routes": [],
+    "flags": [
+      "81: hex_encoding_ratio: 'Fraction of payload characters consumed by %XX, \\\\xXX or \\\\uXXXX escapes.',"
+    ]
+  },
+  "proxy/gate_onnx.js": {
+    "lines": 253,
+    "imports": [
+      "fs",
+      "path",
+      "onnxruntime-node"
+    ],
+    "missing": [],
+    "exports": [
+      "enabled",
+      "ready",
+      "status",
+      "scoreVector",
+      "scoreBundle",
+      "scoreFeatures",
+      "stats",
+      "recent",
+      "featureNamesList",
+      "CONTRACTS",
+      "ARTIFACT_ROOT"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/llm_assistant.js": {
+    "lines": 68,
+    "imports": [
+      "proxy/event_bus.js",
+      "proxy/ai_engine.js"
+    ],
+    "missing": [],
+    "exports": [
+      "llmAssistant"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/metrics.js": {
+    "lines": 119,
+    "imports": [],
+    "missing": [],
+    "exports": [
+      "metricsExporter"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/middleware/zero_trust.js": {
+    "lines": 75,
+    "imports": [
+      "crypto"
+    ],
+    "missing": [],
+    "exports": [
+      "generateServiceToken",
+      "verifyZeroTrustToken"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/server.js": {
+    "lines": 3870,
+    "imports": [
+      "express",
+      "helmet",
+      "express-rate-limit",
+      "http-proxy-middleware",
+      "crypto",
+      "bcryptjs",
+      "fs",
+      "path",
+      "proxy/ai_engine.js",
+      "proxy/telemetry_parser.js",
+      "proxy/event_bus.js",
+      "proxy/threat_graph.js",
+      "proxy/metrics.js",
+      "proxy/llm_assistant.js",
+      "proxy/middleware/zero_trust.js",
+      "proxy/threat_feeds.js",
+      "proxy/feature_extractor.js",
+      "proxy/gate_onnx.js",
+      "proxy/db.js",
+      "fs",
+      "path"
+    ],
+    "missing": [
+      "proxy/soc.config"
+    ],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "163: // Test Telemetry / Attack Simulation Endpoint for Dashboard & Customer Status Verification",
+      "222: console.log(`[SIMULATED THREAT LOGGED] ${threatType} from ${ip} for domain ${domain}`);",
+      "649: honeypotIPs: new Set(),          // IPs being served fake/decoy data",
+      "962: // \u2500\u2500\u2500 Simulated GeoIP \u2500\u2500\u2500",
+      "3193: // Serve a convincing fake response that looks real"
+    ]
+  },
+  "proxy/soc.config.js": {
+    "lines": 53,
+    "imports": [],
+    "missing": [],
+    "exports": [
+      "// Service Information\n  serviceName",
+      "version",
+      "// Target Application to Protect\n  targetUrl",
+      "proxyPort",
+      "// AI Model & Provider Settings\n  // Supported providers",
+      "\"groq\"",
+      "\"gemini\"",
+      "\"custom\"",
+      "\"auto\"\n  ai",
+      "model",
+      "temperature",
+      "maxTokens",
+      "customApiUrl",
+      "customProjectId",
+      "customApiKey"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/telemetry_parser.js": {
+    "lines": 119,
+    "imports": [],
+    "missing": [],
+    "exports": [
+      "parseExpressRequest",
+      "parseNginxLogLine",
+      "calculateEntropy",
+      "calculateSpecialCharRatio"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/test_feature_extractor.js": {
+    "lines": 353,
+    "imports": [
+      "assert",
+      "fs",
+      "path",
+      "proxy/feature_extractor.js"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/test_gate_onnx.js": {
+    "lines": 300,
+    "imports": [
+      "assert",
+      "child_process",
+      "fs",
+      "http",
+      "os",
+      "path",
+      "proxy/gate_onnx.js",
+      "proxy/feature_extractor.js",
+      "proxy/gate_onnx.js",
+      "proxy/feature_extractor.js"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "proxy/threat_feeds.js": {
+    "lines": 50,
+    "imports": [],
+    "missing": [],
+    "exports": [
+      "threatFeedService"
+    ],
+    "routes": [],
+    "flags": [
+      "8: // High-confidence malicious IP indicators (Mock feed sync)"
+    ]
+  },
+  "proxy/threat_graph.js": {
+    "lines": 52,
+    "imports": [],
+    "missing": [],
+    "exports": [
+      "threatGraph"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "scripts/attack_natrix.py": {
+    "lines": 83,
+    "imports": [
+      "sys"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "2: \"\"\"NATRIX Attack Simulator (Python, stdlib only) - run from any PC/mobile with Python 3.",
+      "69: print(\"NATRIX Attack Simulator (Python)\")"
+    ]
+  },
+  "scripts/demo_live_gate.py": {
+    "lines": 81,
+    "imports": [
+      "__future__",
+      "argparse",
+      "json",
+      "os",
+      "urllib.error",
+      "urllib.request"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "scripts/evaluate_live_gate.py": {
+    "lines": 253,
+    "imports": [
+      "__future__",
+      "argparse",
+      "json",
+      "os",
+      "sys",
+      "time",
+      "urllib.error",
+      "urllib.request",
+      "concurrent.futures",
+      "pathlib",
+      "numpy",
+      "common",
+      "joblib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "scripts/live_attack_suite.py": {
+    "lines": 257,
+    "imports": [
+      "__future__",
+      "argparse",
+      "json",
+      "os",
+      "statistics",
+      "time",
+      "urllib.error",
+      "urllib.request",
+      "datetime",
+      "pathlib"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "scripts/network_attack.py": {
+    "lines": 158,
+    "imports": [
+      "sys",
+      "time",
+      "json",
+      "argparse",
+      "urllib.request",
+      "urllib.parse",
+      "urllib.error"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "134: parser.add_argument(\"--attack\", choices=list(ATTACK_PRESETS.keys()), help=\"Attack type to simulate\")",
+      "139: print(f\"{BOLD}{CYAN}\ud83d\udee1\ufe0f Zero-Trust SOC Network Protection Suite - Attacker Simulator{RESET}\")"
+    ]
+  },
+  "scripts/pipeline_deploy.js": {
+    "lines": 106,
+    "imports": [
+      "child_process",
+      "path",
+      "fs"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "scripts/reset_learning.js": {
+    "lines": 10,
+    "imports": [
+      "https"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "scripts/showcase_portfolio_attack.py": {
+    "lines": 60,
+    "imports": [
+      "argparse",
+      "time",
+      "urllib.error",
+      "urllib.request"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": []
+  },
+  "sdk/index.js": {
+    "lines": 128,
+    "imports": [
+      "http"
+    ],
+    "missing": [],
+    "exports": [
+      "netguardProtect"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "webapp/database.js": {
+    "lines": 148,
+    "imports": [
+      "sqlite3",
+      "path",
+      "fs"
+    ],
+    "missing": [],
+    "exports": [
+      "db"
+    ],
+    "routes": [],
+    "flags": []
+  },
+  "webapp/server.js": {
+    "lines": 2050,
+    "imports": [
+      "express",
+      "crypto",
+      "webapp/database.js",
+      "sdk/index.js",
+      "fs",
+      "path",
+      "multer"
+    ],
+    "missing": [],
+    "exports": [],
+    "routes": [],
+    "flags": [
+      "405: <!-- ===== Showcase (device mockup) ===== -->",
+      "729: <input type=\"text\" name=\"name\" placeholder=\"Full name\" class=\"field\">",
+      "733: <input type=\"text\" name=\"username\" required=\"\" placeholder=\"Enter your username\" class=\"field\">",
+      "737: <input id=\"pwd\" type=\"password\" name=\"password\" required=\"\" placeholder=\"Password\" class=\"field pr-11\">",
+      "1047: <input id=\"searchInput\" type=\"text\" placeholder=\"Search in Drive\" class=\"w-full h-11 pl-12 pr-4 rounded-full b",
+      "1248: <input id=\"modalInput\" type=\"text\" class=\"w-full h-11 px-4 rounded-xl border border-[var(--line)] text-[14px] ",
+      "1415: function showModal(title, placeholder) {",
+      "1417: modalInput.placeholder = placeholder || '';"
+    ]
+  }
+}

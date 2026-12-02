@@ -22,8 +22,13 @@
 \usepackage{microtype}
 \usepackage{etoolbox}
 \AtBeginEnvironment{longtable}{\footnotesize}
-\AtBeginEnvironment{thebibliography}{\small}
+\AtBeginEnvironment{thebibliography}{\small\raggedright}
+% Product names break badly at their capital letters (``Ope-nAppSec'').
+\hyphenation{OpenAppSec ModSecurity}
 \renewcommand{\arraystretch}{0.93}
+% Pandoc's longtable captions default to a 4in measure, which makes them hang
+% inside the table block.  Match the text width instead.
+\setlength{\LTcapwidth}{\textwidth}
 
 % Technical identifiers and numeric intervals give TeX few breakpoints.
 % A small emergency stretch keeps those lines inside the margin without
@@ -55,9 +60,7 @@ $abstract$
 \end{abstract}
 
 \begin{keyword}
-Web application firewall \sep benchmark validity \sep endpoint priors \sep
-split protocols \sep feature admission \sep deployment audit \sep
-inline latency
+% injected from the manuscript front matter by build_manuscript.py
 \end{keyword}
 
 \end{frontmatter}

@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-12-02T04:12:02.381Z",
+  "config": {
+    "quorum": 2,
+    "tau": 3,
+    "maxTrust": 5,
+    "canaryObs": 50
+  },
+  "corpus": {
+    "benign": 200,
+    "attack": 50
+  },
+  "scenarios": {
+    "shortcuts": {
+      "direct_promote_blocked": true,
+      "direct_promote_error": "promotion requires a canary",
+      "one_witness_canary_blocked": true,
+      "one_witness_error": "quorum not reached",
+      "two_witnesses_below_tau_blocked": true,
+      "two_witnesses_error": "trust below tau",
+      "canary_started": true,
+      "promote_before_canary_pass_blocked": true,
+      "promote_before_canary_pass_error": "canary has not passed",
+      "active": false
+    },
+    "poisoned_benign_match": {
+      "canary_started": true,
+      "benign_hits": 1,
+      "final_state": "retired",
+      "active": false
+    },
+    "inert": {
+      "benign_hits": 0,
+      "final_state": "promoted",
+      "active": true,
+      "attack_blocks": 0,
+      "benign_blocks": 0
+    },
+    "honest": {
+      "benign_hits": 0,
+      "final_state": "promoted",
+      "active": true,
+      "attack_blocks": 41,
+      "benign_blocks": 0
+    }
+  },
+  "adversarial_volume": {
+    "candidates": 40,
+    "no_canary_cohort": 20,
+    "canary_cohort": 20,
+    "promoted_without_canary": 0,
+    "promoted_with_canary": 10,
+    "retired_by_canary": 10
+  },
+  "audit": {
+    "before_tamper": {
+      "ok": true,
+      "checked": 310,
+      "badSeq": null
+    },
+    "after_tamper": {
+      "ok": false,
+      "checked": 310,
+      "badSeq": 22
+    },
+    "tamper_detected": true
+  }
+}

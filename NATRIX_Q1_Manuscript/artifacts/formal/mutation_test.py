@@ -45,7 +45,8 @@ DirectPromote(r) ==
   /\\ state' = [state EXCEPT ![r] = "promoted"]
   /\\ activePolicy' = activePolicy \\cup {r}
   /\\ audit' = audit \\cup {r}
-  /\\ UNCHANGED <<votes, trust, canaryPassed, canarySeen, canaryHit>>
+  /\\ UNCHANGED <<votes, trust, canaryPassed, canarySeen, canaryHit,
+                  legacyPolicy, imported>>
 '''
 
 
@@ -97,8 +98,8 @@ def mutants() -> dict[str, tuple[str, str]]:
     # 4. Promote without writing the audit record.
     text = replace_once(
         base,
-        "  /\\ audit' = audit \\cup {r}\n  /\\ UNCHANGED <<votes, trust, canaryPassed, canarySeen, canaryHit>>",
-        "  /\\ audit' = audit\n  /\\ UNCHANGED <<votes, trust, canaryPassed, canarySeen, canaryHit>>",
+        "  /\\ audit' = audit \\cup {r}\n  /\\ UNCHANGED <<votes, trust, canaryPassed, canarySeen, canaryHit,\n                 legacyPolicy, imported>>",
+        "  /\\ audit' = audit\n  /\\ UNCHANGED <<votes, trust, canaryPassed, canarySeen, canaryHit,\n                 legacyPolicy, imported>>",
     )
     out["no_audit"] = (text, "ActiveImpliesAudited")
 
@@ -138,6 +139,14 @@ def mutants() -> dict[str, tuple[str, str]]:
         "  /\\ trust[r] >= Tau\n  /\\ ~canaryHit[r]",
     )
     out["no_observations"] = (text, "NoPromotionWithoutObservations")
+
+    # 9. Import a legacy rule straight into the active policy.
+    text = replace_once(
+        base,
+        "  /\\ activePolicy' = activePolicy \\ {r}\n  /\\ audit' = audit \\cup {r}",
+        "  /\\ activePolicy' = activePolicy \\cup {r}\n  /\\ audit' = audit \\cup {r}",
+    )
+    out["import_promotes"] = (text, "ImportedNotActiveUntilPromoted")
 
     return out
 
@@ -188,6 +197,7 @@ def main() -> None:
                 "    Agents = {a1, a2, a3}\n"
                 "    PolicyAgent = a1\n"
                 "    Rules = {r1}\n"
+                "    LegacyRules = {r1}\n"
                 "    K = 2\n"
                 "    Tau = 2\n"
                 "    MaxTrust = 3\n"
@@ -195,6 +205,47 @@ def main() -> None:
                 "INVARIANTS\n"
                 "    TypeOK\n"
                 "    NoDirectPromotion\n",
+                encoding="utf-8",
+            )
+        elif name == "no_audit":
+            # With a legacy rule present, ImportLegacy also writes to the audit
+            # set, which masks a missing promotion audit.  Remove legacy rules
+            # so the only way into the audit set is the promotion itself.
+            config = "Cppp_no_audit.cfg"
+            (directory / config).write_text(
+                "SPECIFICATION Spec\n\n"
+                "CONSTANTS\n"
+                "    Agents = {a1, a2, a3}\n"
+                "    PolicyAgent = a1\n"
+                "    Rules = {r1}\n"
+                "    LegacyRules = {}\n"
+                "    K = 2\n"
+                "    Tau = 2\n"
+                "    MaxTrust = 3\n"
+                "    CanaryObs = 2\n\n"
+                "INVARIANTS\n"
+                "    TypeOK\n"
+                "    ActiveImpliesAudited\n",
+                encoding="utf-8",
+            )
+        elif name == "import_promotes":
+            # Isolate the migration invariant: the base config reports the
+            # broader NoDirectPromotion first.
+            config = "Cppp_import.cfg"
+            (directory / config).write_text(
+                "SPECIFICATION Spec\n\n"
+                "CONSTANTS\n"
+                "    Agents = {a1, a2, a3}\n"
+                "    PolicyAgent = a1\n"
+                "    Rules = {r1}\n"
+                "    LegacyRules = {r1}\n"
+                "    K = 2\n"
+                "    Tau = 2\n"
+                "    MaxTrust = 3\n"
+                "    CanaryObs = 2\n\n"
+                "INVARIANTS\n"
+                "    TypeOK\n"
+                "    ImportedNotActiveUntilPromoted\n",
                 encoding="utf-8",
             )
         code, output = run_tlc(directory, config)

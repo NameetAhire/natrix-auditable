@@ -13,5 +13,6 @@ killed when TLC reports the expected invariant violation.
 | `retired_active` | `RetiredNotActive` | yes | RetiredNotActive |
 | `canary_hit` | `NoPromotionWithCanaryHit` | yes | NoPromotionWithCanaryHit |
 | `no_observations` | `NoPromotionWithoutObservations` | yes | NoPromotionWithoutObservations |
+| `import_promotes` | `ImportedNotActiveUntilPromoted` | yes | ImportedNotActiveUntilPromoted |
 
-Killed 8/8 mutants; all expected: True.
+Killed 9/9 mutants; all expected: True.

@@ -24,6 +24,7 @@ not compiled here; the .docx is the build that is checked in.
 
 from __future__ import annotations
 
+import math
 import re
 import subprocess
 import sys
@@ -45,59 +46,41 @@ KEYWORDS = re.compile(r"^keywords:\s*(.+)$", re.MULTILINE)
 # The caption prefix identifies the float; the build refuses to run if a prefix
 # is missing or duplicated, or if the number of in-text references changes.
 TABLE_FLOATS = [
-    ("Gate C per-candidate cost", "tab:gate-c"),
-    ("Positive control", "tab:positive-control"),
+    ("Formal verification evidence", "tab:formal"),
+    ("End-to-end enforcement trace", "tab:e2e"),
+    ("Policy poisoning", "tab:poisoning"),
     ("Labelled HTTP corpora", "tab:corpora"),
     ("Matched operating points at the cross-fitted", "tab:matched-operating"),
     ("View ablation. ", "tab:view-ablation"),
-    ("Generic control and cross-fitted stackers", "tab:control-models"),
-    ("P2 grouping sensitivity", "tab:grouping"),
-    ("SR-BH scale sensitivity. The detector", "tab:srbh-scale"),
-    ("v3 versus v4 on CSIC 2010", "tab:v3-v4"),
     ("End-to-end inline latency", "tab:latency"),
-    ("ModSecurity CRS paranoia levels", "tab:crs"),
-    ("Dilution-resistant feature variant", "tab:dilution"),
     ("Deployed enforcement boundary", "tab:deployment"),
 ]
 FIGURE_FLOATS = [
-    ("NATRIX architecture", "fig:architecture"),
+    ("Shipped NATRIX architecture", "fig:architecture"),
+    ("CPPP lifecycle", "fig:cppp"),
     ("Matched operating points for NATRIX", "fig:protocol"),
     ("View ablation for the 22-D contract", "fig:views"),
-    ("SR-BH scale sensitivity under P1", "fig:learning"),
     ("ECDF of end-to-end latency", "fig:latency"),
 ]
 # One entry per in-text mention, in document order.  These are the semantic
 # targets, not the current numbers, so inserting a float cannot silently
 # renumber a reference.
 TABLE_REF_ORDER = [
-    "tab:gate-c",
-    "tab:positive-control",
+    "tab:formal",
+    "tab:e2e",
+    "tab:poisoning",
     "tab:corpora",
     "tab:matched-operating",
-    "tab:matched-operating",
-    "tab:matched-operating",
-    "tab:matched-operating",
     "tab:view-ablation",
-    "tab:view-ablation",
-    "tab:matched-operating",
-    "tab:matched-operating",
-    "tab:control-models",
-    "tab:grouping",
-    "tab:srbh-scale",
-    "tab:matched-operating",
-    "tab:v3-v4",
-    "tab:matched-operating",
     "tab:latency",
-    "tab:crs",
-    "tab:dilution",
     "tab:deployment",
 ]
 FIGURE_REF_ORDER = [
     "fig:architecture",
-    "fig:latency",
+    "fig:cppp",
     "fig:protocol",
     "fig:views",
-    "fig:learning",
+    "fig:latency",
 ]
 
 
@@ -321,6 +304,16 @@ WIDE_6_V3D_SPEC = r"""\begin{longtable}[]{@{}
 
 
 # The corpus-summary table needs a wide notes column and enough room for
+# ``clean / attack``; the square-root weights give the notes column almost all
+# the slack and wrap ``122,546 / 299,508`` onto two lines.
+WIDE_5_DATASET_SPEC = r"""\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1650}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2650}}@{}}"""
+
+# The corpus-summary table needs a wide notes column and enough room for
 # ``clean / attack`` and ``endpoint signatures``; equal widths wrap every
 # cell onto three or four lines.
 WIDE_6_DATASET_SPEC = r"""\begin{longtable}[]{@{}
@@ -413,30 +406,50 @@ def _break_texttt(text: str) -> str:
     return re.sub(r"\\texttt\{([^{}]*)\}", replace, text)
 
 
+def _column_weights(body: str, count: int) -> list[float]:
+    """Estimate relative column widths from the longest cell in each column."""
+    widths = [1] * count
+    for line in body.splitlines():
+        if "&" not in line or line.lstrip().startswith(("\\caption", "\\multicolumn")):
+            continue
+        cells = re.split(r"(?<!\\)&", line)
+        if len(cells) != count:
+            continue
+        for index, cell in enumerate(cells):
+            plain = re.sub(r"\\[a-zA-Z]+\*?", "", cell)
+            plain = re.sub(r"[{}\\]", "", plain)
+            widths[index] = max(widths[index], len(plain.strip()))
+    # Square roots compress the spread: a narrow column still gets room for a
+    # number, and a prose column still gets more than a numeric one.
+    lengths = [min(max(width, 4), 60) for width in widths]
+    total = sum(math.sqrt(length) for length in lengths)
+    return [math.sqrt(length) / total for length in lengths]
+
+
 def _convert_simple_columns(text: str) -> str:
     """Give simple ``l/c/r`` longtables fixed-width, wrapping columns.
 
     Pandoc uses single-line columns when the Markdown table is narrow.  A long
     identifier in such a column cannot wrap and pushes the table past the
-    margin.  Fixed-width columns with the same alignment preserve the layout
-    while allowing the existing ragged-right/left settings to break lines.
+    margin.  Fixed-width columns allow wrapping, and the widths follow the
+    longest cell so a short column is not given the same measure as a long one.
     """
     def replace(match: re.Match[str]) -> str:
         spec = match.group(1)
         count = len(spec)
+        end = text.find("\\end{longtable}", match.end())
+        body = text[match.end():end if end > 0 else len(text)]
+        weights = _column_weights(body, count)
         gap = 2 * (count - 1)
-        width = (
-            f"(\\linewidth - {gap}\\tabcolsep) * "
-            f"\\real{{{1.0 / count:.4f}}}"
-        )
         alignments = {
             "l": "\\raggedright",
             "c": "\\centering",
             "r": "\\raggedleft",
         }
         columns = [
-            ">{" + alignments[column] + "\\arraybackslash}p{" + width + "}"
-            for column in spec
+            ">{" + alignments[column] + "\\arraybackslash}p{(\\linewidth - "
+            + str(gap) + "\\tabcolsep) * \\real{" + f"{weight:.4f}" + "}}"
+            for column, weight in zip(spec, weights)
         ]
         return (
             "\\begin{longtable}[]{@{}\n  "
@@ -605,6 +618,16 @@ def _layout_tables(text: str) -> str:
             )
             font = "\\small"
             spacing = None
+        elif columns == 5 and "clean / attack" in block:
+            block = re.sub(
+                r"\\begin\{longtable\}\[\]\{@\{\}.*?@\{\}\}",
+                lambda _: WIDE_5_DATASET_SPEC,
+                block,
+                count=1,
+                flags=re.DOTALL,
+            )
+            font = "\\small"
+            spacing = None
         elif columns >= 8:
             font = "\\scriptsize"
             spacing = "2pt"
@@ -748,7 +771,75 @@ def _check_float_refs(text: str) -> None:
         raise SystemExit(f"literal float references remain: {leftover[:5]}")
 
 
-def postprocess_tex(path: Path) -> None:
+PANEL_LABEL = re.compile(
+    r"\\textbf\{((?!Table\\s|Figure\\s)[^{}\n]+)\}\n\n"
+    r"(?=\{[\s\S]{0,200}?\\begin\{(?:longtable|tabular)\})"
+)
+
+
+def _panel_label_row(label: str, start: int, text: str) -> tuple[int, str, str] | None:
+    """Return where to put a panel label, the row itself, and any guard."""
+    for env in ("longtable", "tabular"):
+        opening = text.find(f"\\begin{{{env}}}", start, start + 200)
+        if opening < 0:
+            continue
+        if env == "longtable":
+            caption = text.find("\\caption{", opening, opening + 2000)
+            if caption < 0:
+                continue
+            columns = text[opening:caption].count("\\real{")
+            top = text.find("\\toprule", caption, caption + 4000)
+        else:
+            top = text.find("\\toprule", opening, opening + 400)
+            columns = text[opening:top].count("\\real{") if top > 0 else 0
+        if top < 0 or columns < 1:
+            continue
+        # Below the top rule, not above it: a bold row placed before the rule
+        # has its descenders struck through by the rule.
+        position = top + len("\\toprule")
+        if text[position:position + len("\\noalign{}")] == "\\noalign{}":
+            position += len("\\noalign{}")
+        row = "\n\\multicolumn{" + str(columns) + "}{l}{\\textbf{" + label + "}}\\\\"
+        guard = "\\needspace{10\\baselineskip}\n" if env == "longtable" else ""
+        return position, row, guard
+    return None
+
+
+def _panel_label_into_table(text: str) -> str:
+    """Move a panel label into the table it belongs to.
+
+    Pandoc turns a panel heading into a bold paragraph, which TeX can leave at
+    the foot of one page while the table starts on the next.  The label becomes
+    a full-width first row instead: under the caption of a longtable, and just
+    below the top rule of a caption-less tabular.
+    """
+    out: list[str] = []
+    cursor = 0
+    for match in PANEL_LABEL.finditer(text):
+        if match.start() < cursor:
+            continue
+        found = _panel_label_row(match.group(1), match.end(), text)
+        if found is None:
+            out.append(text[cursor:match.end()])
+            cursor = match.end()
+            continue
+        position, row, guard = found
+        head = text[cursor:match.start()]
+        # A panel that follows another panel already sits under that panel's
+        # bottom rule; keeping both rules leaves a double line.
+        rule = head.rfind("\\bottomrule")
+        if rule >= 0 and len(head) - rule < 120:
+            head = head[:rule] + head[rule + len("\\bottomrule"):]
+        out.append(head)
+        out.append(guard)
+        out.append(text[match.end():position])
+        out.append(row)
+        cursor = position
+    out.append(text[cursor:])
+    return "".join(out)
+
+
+def postprocess_tex(path: Path, keywords: str = "") -> None:
     """Move bold table captions into their first longtable.
 
     Pandoc emits a numbered caption written as a separate bold paragraph as
@@ -759,6 +850,18 @@ def postprocess_tex(path: Path) -> None:
     increments the table counter.
     """
     text = path.read_text(encoding="utf-8")
+    # The template's keyword block is a placeholder; the manuscript front
+    # matter is the single source of truth.
+    if keywords:
+        items = [k.strip() for k in keywords.split(";") if k.strip()]
+        block = " \\sep\n".join(items)
+        text, count = re.subn(
+            r"\\begin\{keyword\}.*?\\end\{keyword\}",
+            lambda _: "\\begin{keyword}\n" + block + "\n\\end{keyword}",
+            text, count=1, flags=re.DOTALL,
+        )
+        if count != 1:
+            raise SystemExit("no keyword block in the TeX template")
     # The Markdown source numbers figures in the alt text so that Word shows a
     # number; LaTeX supplies its own "Figure N:" prefix, so strip the manual one.
     text = re.sub(r"\\caption\{Figure\s+\d+\.\s*", r"\\caption{", text)
@@ -770,6 +873,9 @@ def postprocess_tex(path: Path) -> None:
         text,
     )
     text = text.replace("\\textless=", "$\\le$").replace("\\textgreater=", "$\\ge$")
+    # Top-only floats: with the default [tbp], a large figure can end up alone on
+    # a float page with a third of the page blank above and below.
+    text = re.sub(r"\\begin\{figure\}(?!\[)", r"\\begin{figure}[t]", text)
     # The Markdown table headers use raw Greek letters; XeTeX's default text
     # font does not contain them, so typeset them as math.
     text = text.replace("δ", "$\\delta$").replace("Δ", "$\\Delta$")
@@ -865,6 +971,7 @@ def postprocess_tex(path: Path) -> None:
 
     text = _add_table_labels(text)
     _check_float_labels(text)
+    text = _panel_label_into_table(text)
     text = _replace_float_refs(text)
     _check_float_refs(text)
 
@@ -921,7 +1028,7 @@ def main() -> None:
     ])
 
     postprocess_docx(PAPER / f"{stem}.docx", source_keywords(source))
-    postprocess_tex(PAPER / f"{stem}.tex")
+    postprocess_tex(PAPER / f"{stem}.tex", source_keywords(source))
 
     print(f"built paper/{stem}.docx and paper/{stem}.tex")
 

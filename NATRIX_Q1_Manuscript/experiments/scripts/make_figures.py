@@ -208,12 +208,12 @@ def fig_latency():
             continue
         ax.plot(values, np.arange(1, len(values) + 1) / len(values),
                 color=color, linewidth=1.0, label=corpus.upper())
-    ax.axvline(5.0, color="black", linewidth=0.6, linestyle="--")
-    ax.set_xlim(0, 8)
-    ax.text(5.2, 0.55, "5 ms reference", fontsize=7, va="center")
+    ax.axvline(1.0, color="black", linewidth=0.6, linestyle="--")
+    ax.set_xlim(0, 2)
+    ax.text(1.04, 0.55, "1 ms reference", fontsize=7, va="center")
     ax.set_xlabel("End-to-end decision latency (ms)")
     ax.set_ylabel("ECDF")
-    ax.set_title("Inline path, 10,000 requests")
+    ax.set_title(f"Inline path, {len(frame):,} scored requests")
     ax.legend(frameon=False, loc="lower right")
     save(fig, "latency_ecdf")
 

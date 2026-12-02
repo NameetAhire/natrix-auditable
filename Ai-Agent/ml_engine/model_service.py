@@ -278,6 +278,11 @@ def _predict_threat_type(features, vector):
 
 
 class MLSafetyHandler(BaseHTTPRequestHandler):
+    # Headers and body are written in separate sends; Nagle plus delayed ACK
+    # added ~80 ms per request on Windows.  The service is request/response,
+    # so coalescing buys nothing.
+    disable_nagle_algorithm = True
+
     def do_POST(self):
         if self.path == '/predict':
             content_length = int(self.headers.get('Content-Length', 0))

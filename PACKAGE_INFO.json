@@ -1,27 +1,32 @@
 {
-  "package": "NATRIX_reproducibility_v1.0.9",
-  "version": "1.0.9",
-  "built_utc": "2026-11-27T03:46:57+00:00",
+  "package": "NATRIX_reproducibility_v1.1.0",
+  "version": "1.1.0",
+  "built_utc": "2026-12-02T04:42:08+00:00",
   "source_workspace": "NATRIX_Q1_Manuscript",
   "python": "3.11.8",
   "platform": "Windows-10-10.0.26300-SP0",
-  "payload_files": 542,
-  "payload_bytes": 120024937,
-  "manifest_sha256": "b73b539d5f5ae1dde4e4fc79a5e9a64075fc39d3dad4fc3ff600c3909dc03b40",
+  "payload_files": 512,
+  "payload_bytes": 117340775,
+  "manifest_sha256": "7e04ef34c6029cdec8adbea5ca947a32ac3f62d66150fd4afa5e4601d39b6f3a",
   "excluded": [
-    "data/raw/** and data/processed/** (raw corpora)",
+    "data/raw/** and request caches under data/processed/** (raw and derived corpora)",
     "experiments/results/**/*.parquet (request caches)",
     "experiments/results/nj*.npy (stray intermediates)",
+    "experiments/results/cppp/** (benchmark of the superseded model-side protocol sidecar)",
     "tools/** (Tectonic, JRE, tla2tools.jar)",
     "paper/build/**, paper/*.docx, paper/*.log, paper/*.blg",
-    "paper/_archive/** (superseded drafts and builds)",
-    "artifacts/formal/**/*.st, *.fp, *.log, *TTrace*.tla",
-    "backups/**, states/**, .hypothesis/**, .pytest_cache/**"
+    "paper/_archive/**, paper/manuscript_short.*, paper/OUTLINE.md (superseded drafts)",
+    "artifacts/formal/{cppp_sensitivity,trust_decay}.* and *TTrace* (studies not reported in this paper)",
+    "artifacts/models/gate_22d.onnx (duplicate of the model shipped under Ai-Agent/models/)",
+    "artifacts/models/threat_16d.onnx and the 16-D scikit-learn models (not on the reported path)",
+    "Ai-Agent/models/**/*.joblib (60 MB training artifacts; the shipped gate is the ONNX export)",
+    "Ai-Agent/{dashboard,webapp,node_modules,dataset,graphify-out}/**, backups/**, states/**"
   ],
   "notes": [
     "Raw corpora are not redistributed; see NATRIX_Q1_Manuscript/data/README.md.",
+    "The end-to-end test needs `npm install` in Ai-Agent/proxy and NATRIX_GATE_CONTRACT=v3 so the shipped 22-D gate is loaded.",
     "Repository: https://github.com/NameetAhire/natrix-auditable. Archived DOI: https://doi.org/10.5281/zenodo.24435601.",
     "Licence: MIT for authored code; CC BY 4.0 for documentation, tables, figures and manuscript source.",
-    "Results are from offline labelled corpora, local replay, and a fixed 20-probe audit of the deployed gateway; no shadow-mode traffic is included."
+    "Results are from offline labelled corpora and local replay; no production or shadow-mode traffic is included."
   ]
 }

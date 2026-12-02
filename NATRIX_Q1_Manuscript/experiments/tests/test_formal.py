@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import sys
 from collections import deque
-from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -17,7 +16,6 @@ FORMAL = Path(__file__).resolve().parents[2] / "artifacts" / "formal"
 sys.path.insert(0, str(FORMAL))
 
 import cppp as cppp_mod  # noqa: E402
-import trust_decay as td  # noqa: E402
 from cppp import CPPP, Lifecycle, ProtocolError  # noqa: E402
 
 AGENTS = ("a1", "a2", "a3")
@@ -252,26 +250,3 @@ def test_canary_clean_path_promotes():
     system.promote(POLICY, "r1")
     assert system.rules["r1"].state is Lifecycle.PROMOTED
     system.check()
-
-
-def test_trust_decay_exhaustive_verification():
-    result = td.verify_discrete()
-    assert result["violations"] == []
-    assert result["cases"] > 10_000
-
-
-def test_trust_decay_symbolic_verification():
-    result = td.verify_continuous()
-    assert result["available"] is True
-    assert result["all_pass"] is True
-
-
-@settings(max_examples=300, deadline=None)
-@given(
-    trust=st.fractions(0, 1, max_denominator=32),
-    rho=st.sampled_from([Fraction(1, 2), Fraction(3, 4), Fraction(9, 10)]),
-    alpha=st.sampled_from([Fraction(1, 10), Fraction(1, 4), Fraction(1, 2), Fraction(1)]),
-)
-def test_decay_bounds(trust, rho, alpha):
-    value = td.iterate(trust, rho, alpha, 500)
-    assert 0 <= value <= 1

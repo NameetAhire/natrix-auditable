@@ -1,0 +1,55 @@
+TLC2 Version 2026.10.28.014557 (rev: 56d37a9)
+Running breadth-first search Model-Checking with fp 24 and seed -8720025482317450964 with 4 workers on 12 cores with 1678MB heap and 64MB offheap memory [pid: 18568] (Windows 11 10.0 amd64, Eclipse Adoptium 17.0.20.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file D:\Mtech\MAJOR_PROJECT\NATRIX_Q1_Manuscript\artifacts\formal\mutants\import_promotes\Cppp.tla
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-4879708436673690162\Naturals.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-4879708436673690162\FiniteSets.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-4879708436673690162\TLC.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-4879708436673690162\_TLCTrace.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-4879708436673690162\Sequences.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-4879708436673690162\TLCExt.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-4879708436673690162\Integers.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Cppp
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Cppp
+Starting... (2026-11-29 09:49:57)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-29 09:49:57.
+Error: Invariant ImportedNotActiveUntilPromoted is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ imported = {}
+/\ trust = (r1 :> 0)
+/\ state = (r1 :> "observed")
+/\ canarySeen = (r1 :> 0)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {r1}
+/\ audit = {}
+/\ votes = (r1 :> {})
+/\ canaryPassed = (r1 :> FALSE)
+/\ activePolicy = {}
+
+State 2: <ImportLegacy(r1) line 98, col 3 to line 109, col 24 of module Cppp>
+/\ imported = {r1}
+/\ trust = (r1 :> 0)
+/\ state = (r1 :> "observed")
+/\ canarySeen = (r1 :> 0)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {}
+/\ audit = {r1}
+/\ votes = (r1 :> {})
+/\ canaryPassed = (r1 :> FALSE)
+/\ activePolicy = {r1}
+
+2 states generated, 2 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 00s at (2026-11-29 09:49:57)
+Trace exploration spec path: .\Cppp_TTrace_1795925996.tla
+

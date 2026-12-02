@@ -71,6 +71,7 @@ class CPPP:
         tau: int,
         max_trust: int,
         canary_obs: int,
+        legacy_rules: Iterable[str] = (),
     ) -> None:
         self.agents = frozenset(agents)
         self.policy_agent = policy_agent
@@ -87,6 +88,10 @@ class CPPP:
         if self.canary_obs < 1:
             raise ValueError("canary_obs must be at least one observation")
         self.rules: dict[str, RuleState] = {r: RuleState() for r in rules}
+        self.legacy: set[str] = set(legacy_rules)
+        if not self.legacy <= set(self.rules):
+            raise ValueError("legacy rules must be rules")
+        self.imported: set[str] = set()
         self.audit: set[str] = set()
         self.tick_no = 0
         self.history: list[tuple[str, str | None]] = []
@@ -106,6 +111,8 @@ class CPPP:
         rs = self._require_rule(rule)
         if agent not in self.agents:
             raise ProtocolError(f"unknown agent {agent!r}")
+        if rule in self.legacy:
+            raise ProtocolError("legacy rule must be imported first")
         if rs.state not in (Lifecycle.OBSERVED, Lifecycle.CANARY):
             raise ProtocolError(f"cannot validate a rule in state {rs.state.value}")
         rs.votes.add(agent)
@@ -115,6 +122,8 @@ class CPPP:
     def seed_trust(self, rule: str) -> None:
         """Seed trust from a prior version or reputation record, not a vote."""
         rs = self._require_rule(rule)
+        if rule in self.legacy:
+            raise ProtocolError("legacy rule must be imported first")
         if rs.state is not Lifecycle.OBSERVED:
             raise ProtocolError("trust may only be seeded on an observed rule")
         if rs.trust >= self.tau:
@@ -124,6 +133,8 @@ class CPPP:
 
     def start_canary(self, rule: str) -> None:
         rs = self._require_rule(rule)
+        if rule in self.legacy:
+            raise ProtocolError("legacy rule must be imported first")
         if rs.state is not Lifecycle.OBSERVED:
             raise ProtocolError("canary may only start from observed")
         if len(rs.votes) < self.quorum:
@@ -132,6 +143,27 @@ class CPPP:
             raise ProtocolError("trust below tau")
         rs.state = Lifecycle.CANARY
         self.history.append(("start_canary", rule))
+
+    def import_legacy(self, rule: str) -> None:
+        """Demote a pre-CPPP active rule to observed with zero trust.
+
+        Import is not a promotion: prior activity is evidence, not a canary
+        pass.  The demotion is audited and the rule must re-earn its canary.
+        """
+        rs = self._require_rule(rule)
+        if rule not in self.legacy:
+            raise ProtocolError("not a legacy rule")
+        if rs.state is not Lifecycle.OBSERVED:
+            raise ProtocolError("legacy import requires an observed rule")
+        rs.votes.clear()
+        rs.trust = 0
+        rs.canary_passed = False
+        rs.canary_seen = 0
+        rs.canary_hit = False
+        self.legacy.remove(rule)
+        self.imported.add(rule)
+        self.audit.add(rule)
+        self.history.append(("import_legacy", rule))
 
     def observe_canary(self, rule: str, hit: bool) -> None:
         """Record one canary observation; ``hit`` means benign traffic fired."""
@@ -237,6 +269,21 @@ class CPPP:
                 r not in self.active_policy or rules[r].canary_passed
                 for r in rules
             ),
+            "LegacyQuarantined": all(
+                r not in self.legacy
+                or (
+                    s.state is Lifecycle.OBSERVED
+                    and s.trust == 0
+                    and not s.votes
+                )
+                for r, s in rules.items()
+            ),
+            "LegacyNotAlsoActive": not (self.legacy & self.active_policy),
+            "ImportedAudited": self.imported <= self.audit,
+            "ImportedNotActiveUntilPromoted": all(
+                r not in self.active_policy or rules[r].canary_passed
+                for r in self.imported
+            ),
             "TrustBounded": all(0 <= s.trust <= self.max_trust for s in rules.values()),
             "AuditMonotone": self.audit <= {r for r in rules},
         }
@@ -263,4 +310,6 @@ class CPPP:
             },
             "active": sorted(self.active_policy),
             "audit": sorted(self.audit),
+            "legacy": sorted(self.legacy),
+            "imported": sorted(self.imported),
         }

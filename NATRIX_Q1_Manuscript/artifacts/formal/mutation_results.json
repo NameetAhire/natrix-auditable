@@ -82,9 +82,19 @@
       ],
       "exit_code": 12,
       "matched_expected": true
+    },
+    {
+      "mutant": "import_promotes",
+      "expected_invariant": "ImportedNotActiveUntilPromoted",
+      "killed": true,
+      "violated": [
+        "ImportedNotActiveUntilPromoted"
+      ],
+      "exit_code": 12,
+      "matched_expected": true
     }
   ],
-  "killed": 8,
-  "total": 8,
+  "killed": 9,
+  "total": 9,
   "all_expected": true
 }

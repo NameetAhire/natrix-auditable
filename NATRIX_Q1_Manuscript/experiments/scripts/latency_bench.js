@@ -1,15 +1,16 @@
 /**
  * End-to-end inline latency benchmark.
  *
- * Path measured per request:
- *   Node payload build -> 22-D extraction -> local feature-risk score
- *   -> HTTP /predict (gate inference + threat typing) -> policy branch
+ * Path measured per request, exactly as `proxy/server.js` runs it:
+ *   Node payload build -> 22-D extraction -> inline ONNX gate -> verdict
  *
- * The model service is the real ml_engine/model_service.py request handler,
- * with the shipped forests executed by ONNX Runtime (see serve_gate.py).
+ * The gate is the shipped `proxy/gate_onnx.js` with onnxruntime-node, in
+ * process.  There is no HTTP hop: `USE_ML_ENGINE` is off by default and the
+ * Python service is an optional sidecar, so measuring it would measure the
+ * benchmark harness, not the system.
  *
  * Usage:
- *   node experiments/scripts/latency_bench.js <inputs.json> <output.json>
+ *   NATRIX_GATE_CONTRACT=v3 node experiments/scripts/latency_bench.js <inputs.json> <output.json>
  */
 'use strict';
 
@@ -17,8 +18,8 @@ const fs = require('fs');
 const path = require('path');
 const AI = path.resolve(__dirname, '..', '..', '..', 'Ai-Agent');
 const extractor = require(path.join(AI, 'proxy', 'feature_extractor.js'));
+const gate = require(path.join(AI, 'proxy', 'gate_onnx.js'));
 
-const SERVICE = process.env.ML_ENGINE_URL || 'http://127.0.0.1:5001';
 const WARMUP = 300;
 
 function percentile(sorted, p) {
@@ -45,6 +46,10 @@ async function main() {
   const items = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
   console.log(`loaded ${items.length} requests`);
 
+  await gate.ready();
+  if (!gate.status().available) throw new Error(`gate unavailable: ${gate.status().error}`);
+  console.log(`gate contract=${gate.status().contract} features=${gate.status().feature_count}`);
+
   const rows = [];
   let failures = 0;
 
@@ -60,101 +65,81 @@ async function main() {
     const t0 = process.hrtime.bigint();
     const bundle = extractor.extractFeatureBundle(req, 'v3');
     const t1 = process.hrtime.bigint();
-    const risk = extractor.scoreFeatureRisk(bundle.features);
-    const t2 = process.hrtime.bigint();
 
-    let ok = false;
-    let isAnomaly = false;
-    let threatType = '';
-    let httpStart = process.hrtime.bigint();
+    let scored = null;
     try {
-      const res = await fetch(`${SERVICE}/predict`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          payload: bundle.payload,
-          userAgent: item.userAgent || '',
-          method: item.method,
-          version: 'v3',
-          featureNames: bundle.names,
-          features: bundle.vector,
-        }),
+      scored = await gate.scoreBundle(bundle, {
+        method: item.method,
+        path: item.url,
+        applicable: true,
+        mode: 'enforce',
       });
-      const body = await res.json();
-      const t3 = process.hrtime.bigint();
-      ok = res.ok;
-      isAnomaly = Boolean(body.isAnomaly);
-      threatType = body.threatType || '';
-      var httpMs = Number(t3 - httpStart) / 1e6;
     } catch (err) {
       failures += 1;
       if (failures <= 5) console.error(`request ${i} failed: ${err.message}`);
     }
-    if (httpMs === undefined) httpMs = 0;
-    const t4 = process.hrtime.bigint();
+    const t2 = process.hrtime.bigint();
 
-    const extractionMs = Number(t1 - t0) / 1e6;
-    const scoreMs = Number(t2 - t1) / 1e6;
-    const totalMs = Number(t4 - t0) / 1e6;
-
-    if (i >= WARMUP) {
+    if (i >= WARMUP && scored) {
       rows.push({
         corpus: item.corpus,
         label: item.label,
-        extractionMs,
-        scoreMs,
-        httpMs,
-        totalMs,
-        risk,
-        isAnomaly,
-        threatType,
-        ok,
+        extractionMs: Number(t1 - t0) / 1e6,
+        scoreMs: Number(t2 - t1) / 1e6,
+        totalMs: Number(t2 - t0) / 1e6,
+        probability: scored.probability,
+        isAttack: scored.isAttack,
       });
     }
     if ((i + 1) % 1000 === 0) {
-      console.log(`  ${i + 1}/${items.length}  last total=${totalMs.toFixed(3)} ms`);
+      console.log(`  ${i + 1}/${items.length}`);
     }
   }
 
-  const measured = rows.filter((r) => r.ok);
   const groups = {};
-  for (const corpus of ['csic', 'ecml', 'wcp', 'all']) {
-    const subset = corpus === 'all' ? measured : measured.filter((r) => r.corpus === corpus);
-    groups[corpus] = {
-      count: subset.length,
-      extraction: summarise(subset.map((r) => r.extractionMs)),
-      score: summarise(subset.map((r) => r.scoreMs)),
-      http: summarise(subset.map((r) => r.httpMs)),
-      total: summarise(subset.map((r) => r.totalMs)),
-    };
+  for (const row of rows) {
+    (groups[row.corpus] = groups[row.corpus] || []).push(row);
   }
 
   const report = {
-    service: SERVICE,
-    requests: items.length,
-    warmup: WARMUP,
-    measured: measured.length,
-    failures,
-    slo_ms: 5.0,
-    slo_met: groups.all.total.p95 < 5.0,
-    groups,
     generated_at: new Date().toISOString(),
+    contract: gate.status().contract,
+    feature_count: gate.status().feature_count,
+    threshold: gate.status().threshold,
+    runtime: 'onnxruntime-node (in process)',
+    warmup: WARMUP,
+    failures,
+    corpora: {},
+    all: null,
   };
+
+  const collect = (subset) => ({
+    n: subset.length,
+    extraction: summarise(subset.map((r) => r.extractionMs)),
+    score: summarise(subset.map((r) => r.scoreMs)),
+    total: summarise(subset.map((r) => r.totalMs)),
+  });
+
+  for (const [name, subset] of Object.entries(groups)) {
+    report.corpora[name] = collect(subset);
+  }
+  report.all = collect(rows);
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, JSON.stringify(report, null, 2));
-  const header = 'corpus,label,extractionMs,scoreMs,httpMs,totalMs,risk,isAnomaly,threatType,ok';
-  const csv = [header].concat(rows.map((r) => [
-    r.corpus, r.label, r.extractionMs.toFixed(6), r.scoreMs.toFixed(6),
-    r.httpMs.toFixed(6), r.totalMs.toFixed(6), r.risk, r.isAnomaly, r.threatType, r.ok,
-  ].join(','))).join('\n');
-  fs.writeFileSync(path.join(path.dirname(outputPath), 'latency_samples.csv'), csv);
+  fs.writeFileSync(
+    path.join(path.dirname(outputPath), 'latency_samples.csv'),
+    'corpus,label,extractionMs,scoreMs,totalMs,probability,isAttack,ok\n' +
+      rows.map((r) => [r.corpus, r.label, r.extractionMs, r.scoreMs, r.totalMs,
+        r.probability, r.isAttack, 1].join(',')).join('\n') + '\n',
+  );
 
-  console.log(JSON.stringify(report, null, 2));
-  if (!report.slo_met) process.exitCode = 2;
+  const a = report.all;
+  console.log(`n=${a.n} failures=${failures}`);
+  console.log(`  extraction p50=${a.extraction.p50.toFixed(3)} p95=${a.extraction.p95.toFixed(3)}`);
+  console.log(`  score      p50=${a.score.p50.toFixed(3)} p95=${a.score.p95.toFixed(3)}`);
+  console.log(`  total      p50=${a.total.p50.toFixed(3)} p95=${a.total.p95.toFixed(3)} p99=${a.total.p99.toFixed(3)}`);
+  console.log(`wrote ${outputPath}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main().catch((err) => { console.error(err); process.exit(1); });

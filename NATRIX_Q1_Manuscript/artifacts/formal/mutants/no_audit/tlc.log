@@ -1,0 +1,127 @@
+TLC2 Version 2026.10.28.014557 (rev: 56d37a9)
+Running breadth-first search Model-Checking with fp 125 and seed 6567317777734188771 with 4 workers on 12 cores with 1678MB heap and 64MB offheap memory [pid: 20304] (Windows 11 10.0 amd64, Eclipse Adoptium 17.0.20.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file D:\Mtech\MAJOR_PROJECT\NATRIX_Q1_Manuscript\artifacts\formal\mutants\no_audit\Cppp.tla
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-1010863161038741498\Naturals.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-1010863161038741498\FiniteSets.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-1010863161038741498\TLC.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-1010863161038741498\_TLCTrace.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-1010863161038741498\Sequences.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-1010863161038741498\TLCExt.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file C:\Users\namee\AppData\Local\Temp\tlc-1010863161038741498\Integers.tla (jar:file:/D:/Mtech/MAJOR_PROJECT/NATRIX_Q1_Manuscript/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Cppp
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Cppp
+Starting... (2026-11-29 09:49:51)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-29 09:49:51.
+Error: Invariant ActiveImpliesAudited is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ imported = {}
+/\ trust = (r1 :> 0)
+/\ state = (r1 :> "observed")
+/\ canarySeen = (r1 :> 0)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {}
+/\ audit = {}
+/\ votes = (r1 :> {})
+/\ canaryPassed = (r1 :> FALSE)
+/\ activePolicy = {}
+
+State 2: <Validate(a2,r1) line 63, col 3 to line 70, col 41 of module Cppp>
+/\ imported = {}
+/\ trust = (r1 :> 1)
+/\ state = (r1 :> "observed")
+/\ canarySeen = (r1 :> 0)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {}
+/\ audit = {}
+/\ votes = (r1 :> {a2})
+/\ canaryPassed = (r1 :> FALSE)
+/\ activePolicy = {}
+
+State 3: <Validate(a1,r1) line 63, col 3 to line 70, col 41 of module Cppp>
+/\ imported = {}
+/\ trust = (r1 :> 2)
+/\ state = (r1 :> "observed")
+/\ canarySeen = (r1 :> 0)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {}
+/\ audit = {}
+/\ votes = (r1 :> {a1, a2})
+/\ canaryPassed = (r1 :> FALSE)
+/\ activePolicy = {}
+
+State 4: <StartCanary(r1) line 86, col 3 to line 92, col 41 of module Cppp>
+/\ imported = {}
+/\ trust = (r1 :> 2)
+/\ state = (r1 :> "canary")
+/\ canarySeen = (r1 :> 0)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {}
+/\ audit = {}
+/\ votes = (r1 :> {a1, a2})
+/\ canaryPassed = (r1 :> FALSE)
+/\ activePolicy = {}
+
+State 5: <ObserveCanary(r1,FALSE) line 115, col 3 to line 121, col 41 of module Cppp>
+/\ imported = {}
+/\ trust = (r1 :> 2)
+/\ state = (r1 :> "canary")
+/\ canarySeen = (r1 :> 1)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {}
+/\ audit = {}
+/\ votes = (r1 :> {a1, a2})
+/\ canaryPassed = (r1 :> FALSE)
+/\ activePolicy = {}
+
+State 6: <ObserveCanary(r1,FALSE) line 115, col 3 to line 121, col 41 of module Cppp>
+/\ imported = {}
+/\ trust = (r1 :> 2)
+/\ state = (r1 :> "canary")
+/\ canarySeen = (r1 :> 2)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {}
+/\ audit = {}
+/\ votes = (r1 :> {a1, a2})
+/\ canaryPassed = (r1 :> FALSE)
+/\ activePolicy = {}
+
+State 7: <PassCanary(r1) line 124, col 3 to line 131, col 41 of module Cppp>
+/\ imported = {}
+/\ trust = (r1 :> 2)
+/\ state = (r1 :> "canary")
+/\ canarySeen = (r1 :> 2)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {}
+/\ audit = {}
+/\ votes = (r1 :> {a1, a2})
+/\ canaryPassed = (r1 :> TRUE)
+/\ activePolicy = {}
+
+State 8: <Promote(a1,r1) line 135, col 3 to line 144, col 41 of module Cppp>
+/\ imported = {}
+/\ trust = (r1 :> 2)
+/\ state = (r1 :> "promoted")
+/\ canarySeen = (r1 :> 2)
+/\ canaryHit = (r1 :> FALSE)
+/\ legacyPolicy = {}
+/\ audit = {}
+/\ votes = (r1 :> {a1, a2})
+/\ canaryPassed = (r1 :> TRUE)
+/\ activePolicy = {r1}
+
+621 states generated, 198 distinct states found, 39 states left on queue.
+The depth of the complete state graph search is 9.
+Finished in 00s at (2026-11-29 09:49:51)
+Trace exploration spec path: .\Cppp_TTrace_1795925990.tla
+
