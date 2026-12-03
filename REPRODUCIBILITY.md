@@ -6,9 +6,10 @@ This archive is the artifact for:
 > Attack Detection.** Nameet Sudam Ahire and D. D. Ambawade. Submitted to the
 > *Journal of Information Security and Applications*, 2026.
 
-Version 1.1.2 corrects the manuscript text in 1.1.1; no code or measured result
-changed. Versions 1.1.1, 1.1.0 and 1.0.9 remain archived; nothing in them is
-cited here.
+Version 1.1.3 corrects the two diagrams and the page layout in 1.1.2; no code
+or measured result changed. Version 1.1.2 corrected the manuscript text in
+1.1.1. Versions 1.1.2, 1.1.1, 1.1.0 and 1.0.9 remain archived; nothing in them
+is cited here.
 
 ## 1. Scope and status
 

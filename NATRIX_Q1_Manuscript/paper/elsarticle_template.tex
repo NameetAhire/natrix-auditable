@@ -38,6 +38,13 @@
 % Pandoc emits \tightlist for compact lists; elsarticle does not define it.
 \providecommand{\tightlist}{}
 
+% Keep section and subsection headings with enough following text to avoid
+% a heading stranded at the bottom of a page.
+\let\NATRIXsection\section
+\renewcommand{\section}{\needspace{7\baselineskip}\NATRIXsection}
+\let\NATRIXsubsection\subsection
+\renewcommand{\subsection}{\needspace{6\baselineskip}\NATRIXsubsection}
+
 \graphicspath{{../}{./}}
 \journal{J. Inf. Secur. Appl.}
 

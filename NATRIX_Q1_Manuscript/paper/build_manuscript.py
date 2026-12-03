@@ -665,7 +665,8 @@ def _repeat_table_headers(text: str) -> str:
 
     Pandoc emits one ``\\endhead`` block.  longtable repeats everything before
     ``\\endhead``, including the caption, on every page.  Split the head into a
-    first-page head (with caption) and a continuation head (without caption).
+    first-page head (with caption) and a continuation head that carries a
+    ``Table N (continued)`` line above the column headings.
     """
     pieces: list[str] = []
     cursor = 0
@@ -676,11 +677,21 @@ def _repeat_table_headers(text: str) -> str:
             endhead = block.find("\\endhead", top)
             if top >= 0 and endhead >= 0:
                 head = block[top:endhead]
+                header = head.split("\\midrule", 1)[0]
+                columns = header.count("&") + 1
+                cont = head.replace(
+                    "\\toprule\\noalign{}",
+                    "\\toprule\\noalign{}\n"
+                    f"\\multicolumn{{{columns}}}{{@{{}}l}}"
+                    "{\\small Table~\\thetable\\ (continued)} \\\\\n"
+                    "\\midrule\\noalign{}",
+                    1,
+                )
                 block = (
                     block[:top]
                     + head
                     + "\\endfirsthead\n"
-                    + head
+                    + cont
                     + "\\endhead"
                     + block[endhead + len("\\endhead"):]
                 )
@@ -867,11 +878,9 @@ def postprocess_tex(path: Path, keywords: str = "") -> None:
     text = re.sub(r"\\caption\{Figure\s+\d+\.\s*", r"\\caption{", text)
     # The docx build needs raster images, but the typeset PDF should embed the
     # vector versions that sit next to them.
-    text = re.sub(
-        r"(\\includegraphics(?:\[[^\]]*\])?\{[^}]+)\.png\}",
-        r"\1.pdf}",
-        text,
-    )
+    # Match the path itself, not the optional argument: alt text may contain
+    # brackets (for example "trigger [guard]"), which broke the old pattern.
+    text = re.sub(r"(\{figures/[^}]+)\.png\}", r"\1.pdf}", text)
     text = text.replace("\\textless=", "$\\le$").replace("\\textgreater=", "$\\ge$")
     # Top-only floats: with the default [tbp], a large figure can end up alone on
     # a float page with a third of the page blank above and below.

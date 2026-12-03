@@ -38,6 +38,13 @@
 % Pandoc emits \tightlist for compact lists; elsarticle does not define it.
 \providecommand{\tightlist}{}
 
+% Keep section and subsection headings with enough following text to avoid
+% a heading stranded at the bottom of a page.
+\let\NATRIXsection\section
+\renewcommand{\section}{\needspace{7\baselineskip}\NATRIXsection}
+\let\NATRIXsubsection\subsection
+\renewcommand{\subsection}{\needspace{6\baselineskip}\NATRIXsubsection}
+
 \graphicspath{{../}{./}}
 \journal{J. Inf. Secur. Appl.}
 
@@ -280,13 +287,16 @@ in-memory set.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=4.9in,height=\textheight,keepaspectratio,alt={Figure 1. Shipped NATRIX architecture. The synchronous band produces the per-request verdict and is the only band timed by the latency benchmark. The asynchronous band proposes, audits, and retires. The solid edge from CPPP to the detector stack is the only write path into enforcement; the dashed edge from the LLM analyst is terminated because no such path exists in the code.}]{figures/architecture.pdf}
-\caption{Shipped NATRIX architecture. The synchronous band
-produces the per-request verdict and is the only band timed by the
-latency benchmark. The asynchronous band proposes, audits, and retires.
-The solid edge from CPPP to the detector stack is the only write path
-into enforcement; the dashed edge from the LLM analyst is terminated
-because no such path exists in the code.}\label{fig:architecture}
+\includegraphics[width=4.9in,height=\textheight,keepaspectratio,alt={Figure 1. Shipped NATRIX architecture, drawn as a UML component-style view: components use UML component notation, the client and operator are actors, and arrows are labelled data and authority flows. The synchronous band produces the per-request verdict and is the only band timed by the latency benchmark. The asynchronous band proposes, audits, and retires. The solid edge from CPPP to the detector stack is the only write path into enforcement; the dashed edge from the LLM analyst is terminated because no such path exists in the code.}]{figures/architecture.pdf}
+\caption{Shipped NATRIX architecture, drawn as a UML
+component-style view: components use UML component notation, the client
+and operator are actors, and arrows are labelled data and authority
+flows. The synchronous band produces the per-request verdict and is the
+only band timed by the latency benchmark. The asynchronous band
+proposes, audits, and retires. The solid edge from CPPP to the detector
+stack is the only write path into enforcement; the dashed edge from the
+LLM analyst is terminated because no such path exists in the
+code.}\label{fig:architecture}
 \end{figure}
 
 The authority graph is acyclic with respect to promotion. Learners, the
@@ -332,13 +342,16 @@ and their guards.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=4.9in,height=\textheight,keepaspectratio,alt={Figure 2. CPPP lifecycle. A candidate becomes enforceable only through canary and promoted. A canary hit is permanent, so later clean traffic cannot rescue a candidate. The dashed import edge is the migration path for rules that were active before the protocol existed: they enter observed and are audited, never promoted.}]{figures/cppp_states.pdf}
-\caption{CPPP lifecycle. A candidate becomes enforceable only
-through \protect\texttt{canary} and \protect\texttt{promoted}. A canary
-hit is permanent, so later clean traffic cannot rescue a candidate. The
-dashed import edge is the migration path for rules that were active
-before the protocol existed: they enter \protect\texttt{observed} and
-are audited, never \protect\texttt{promoted}.}\label{fig:cppp}
+\includegraphics[width=4.9in,height=\textheight,keepaspectratio,alt={Figure 2. CPPP lifecycle, drawn in UML state-machine notation: rounded states, initial and final pseudostates, and trigger {[}guard{]} / effect labels. A candidate becomes enforceable only through canary and promoted. A canary hit is permanent, so later clean traffic cannot rescue a candidate. The dashed import edge is an annotation for the migration path, not a transition: rules that were active before the protocol existed enter observed and are audited, never promoted.}]{figures/cppp_states.pdf}
+\caption{CPPP lifecycle, drawn in UML state-machine notation:
+rounded states, initial and final pseudostates, and trigger {[}guard{]}
+/ effect labels. A candidate becomes enforceable only through
+\protect\texttt{canary} and \protect\texttt{promoted}. A canary hit is
+permanent, so later clean traffic cannot rescue a candidate. The dashed
+import edge is an annotation for the migration path, not a transition:
+rules that were active before the protocol existed enter
+\protect\texttt{observed} and are audited, never
+\protect\texttt{promoted}.}\label{fig:cppp}
 \end{figure}
 
 The guards are as follows. \textbf{Observed to canary} requires at least
@@ -420,6 +433,8 @@ configuration & legacy & states & distinct & depth & result \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
+\multicolumn{6}{@{}l}{\small Table~\thetable\ (continued)} \\
+\midrule\noalign{}
 configuration & legacy & states & distinct & depth & result \\
 \midrule\noalign{}
 \endhead
@@ -595,6 +610,8 @@ policy state
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
+\multicolumn{4}{@{}l}{\small Table~\thetable\ (continued)} \\
+\midrule\noalign{}
 \begin{minipage}[t]{\linewidth}\raggedright
 step
 \end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
@@ -687,6 +704,8 @@ outcome
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
+\multicolumn{2}{@{}l}{\small Table~\thetable\ (continued)} \\
+\midrule\noalign{}
 \begin{minipage}[t]{\linewidth}\raggedright
 attempt
 \end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
@@ -817,6 +836,8 @@ decide whether the detector is good, and the detector's measured quality
 is conditional on how the evaluation is built. This section reports that
 conditionality, because a promotion protocol for a detector whose
 ranking is an artefact would be a well-verified path to the wrong place.
+The four subsections isolate the data, the operating points, the views,
+and the cost.
 
 \subsection{Corpora and split
 protocols}\label{corpora-and-split-protocols}
@@ -862,6 +883,8 @@ notes
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
+\multicolumn{5}{@{}l}{\small Table~\thetable\ (continued)} \\
+\midrule\noalign{}
 \begin{minipage}[t]{\linewidth}\raggedright
 corpus
 \end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
@@ -960,6 +983,8 @@ corpus & detector & accuracy & FPR & recall & F1 \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
+\multicolumn{6}{@{}l}{\small Table~\thetable\ (continued)} \\
+\midrule\noalign{}
 corpus & detector & accuracy & FPR & recall & F1 \\
 \midrule\noalign{}
 \endhead
@@ -1101,6 +1126,8 @@ corpus & protocol & view & accuracy & FPR & recall & F1 \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
+\multicolumn{7}{@{}l}{\small Table~\thetable\ (continued)} \\
+\midrule\noalign{}
 corpus & protocol & view & accuracy & FPR & recall & F1 \\
 \midrule\noalign{}
 \endhead
@@ -1205,6 +1232,8 @@ corpus & n & extraction & gate & total p50 & total p95 & total p99 \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
+\multicolumn{7}{@{}l}{\small Table~\thetable\ (continued)} \\
+\midrule\noalign{}
 corpus & n & extraction & gate & total p50 & total p95 & total p99 \\
 \midrule\noalign{}
 \endhead
@@ -1340,6 +1369,8 @@ Conj. recall
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
+\multicolumn{10}{@{}l}{\small Table~\thetable\ (continued)} \\
+\midrule\noalign{}
 \begin{minipage}[t]{\linewidth}\raggedright
 Corpus
 \end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright

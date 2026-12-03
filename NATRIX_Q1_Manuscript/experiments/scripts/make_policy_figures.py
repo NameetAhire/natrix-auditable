@@ -17,7 +17,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyArrowPatch, Rectangle
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
@@ -71,7 +71,7 @@ def arrow(ax, start, end, linestyle="-", color=EDGE, lw=0.8, rad=0.0):
     ))
 
 
-def actor(ax, x, y):
+def actor(ax, x, y, label="Client"):
     ax.add_patch(Circle((x, y + 0.18), 0.038, fill=False, linewidth=0.8,
                         edgecolor=EDGE, zorder=4))
     ax.plot([x, x], [y + 0.14, y - 0.06], color=EDGE, linewidth=0.8, zorder=4)
@@ -81,7 +81,7 @@ def actor(ax, x, y):
             zorder=4)
     ax.plot([x + 0.058, x], [y - 0.18, y - 0.06], color=EDGE, linewidth=0.8,
             zorder=4)
-    ax.text(x, y - 0.22, "Client", ha="center", va="top", fontsize=5.9,
+    ax.text(x, y - 0.22, label, ha="center", va="top", fontsize=5.9,
             zorder=4)
 
 
@@ -96,14 +96,14 @@ def architecture():
     # Inline band
     ax.add_patch(Rectangle((0.60, 1.55), 4.28, 1.45,
                            linewidth=0.0, facecolor=INLINE, zorder=0))
-    ax.text(0.68, 2.93, "Synchronous inline path  \u00ab timed end to end \u00bb",
+    ax.text(0.68, 2.93, "Synchronous inline path  (timed end to end)",
             fontsize=7.0, fontweight="bold", va="top", color="#111111")
     ax.text(0.68, 1.60, "latency_bench.js times this band",
             fontsize=5.2, color="#0072B2", va="bottom")
 
     actor(ax, 0.20, 2.27)
     arrow(ax, (0.27, 2.27), (0.63, 2.27))
-    ax.text(0.45, 2.44, "\u00abrequest\u00bb", ha="center", va="bottom",
+    ax.text(0.45, 2.44, "request", ha="center", va="bottom",
             fontsize=5.2, style="italic", color=MUTED)
 
     y = 2.27
@@ -123,27 +123,27 @@ def architecture():
     # Async band
     ax.add_patch(Rectangle((0.02, 0.02), 4.86, 1.20,
                            linewidth=0.0, facecolor=ASYNC, zorder=0))
-    ax.text(2.45, 0.09, "Asynchronous / post-decision roles  \u00ab not timed \u00bb",
+    ax.text(2.45, 0.09, "Asynchronous / post-decision roles  (not timed)",
             fontsize=6.9, fontweight="bold", ha="center", va="bottom",
             color="#111111")
 
     yb = 0.76
-    xa, xb, xc, xd = 0.72, 2.00, 3.28, 4.35
+    xa, xb, xc, xd = 0.72, 2.00, 3.38, 4.35
     component(ax, xa, yb, 0.86, 0.62, "Learners", "propose\nvalidate",
               name_dy=0.13, sub_dy=-0.12)
     component(ax, xb, yb, 0.88, 0.62, "CPPP", "policy\nauthority",
               name_dy=0.13, sub_dy=-0.12)
-    component(ax, xc, yb, 0.86, 0.62, "Operator", "approve\nretire",
-              name_dy=0.13, sub_dy=-0.12)
+    actor(ax, xc, yb, "Operator")
     component(ax, xd, yb, 0.86, 0.62, "LLM analyst", "explain\nMITRE",
               name_dy=0.13, sub_dy=-0.12)
 
     arrow(ax, (xa + 0.43, yb), (xb - 0.44, yb))
     ax.text((xa + xb) / 2, yb + 0.05, "propose", ha="center", va="bottom",
             fontsize=4.9, color=MUTED)
-    arrow(ax, (xc - 0.43, yb), (xb + 0.44, yb))
-    ax.text((xb + xc) / 2, yb + 0.05, "retire", ha="center", va="bottom",
-            fontsize=4.9, color=MUTED)
+    arrow(ax, (xc - 0.09, yb), (xb + 0.44, yb))
+    ax.text((xb + 0.44 + xc - 0.09) / 2, yb - 0.10,
+            "propose / reject / retire",
+            ha="center", va="top", fontsize=4.6, color=MUTED)
 
     # The only write edge into the detector stack.
     arrow(ax, (xb, yb + 0.31), (x2, 1.86), color=EDGE, lw=0.9)
@@ -163,7 +163,7 @@ def architecture():
             linewidth=0.7, linestyle=(0, (3, 2)), zorder=1)
     arrow(ax, (xd, 1.66), (xd, yb + 0.31), linestyle=(0, (3, 2)),
           color=MUTED, lw=0.7)
-    ax.text(x3 + 0.06, 1.70, "\u00abalerts\u00bb", ha="left", va="bottom",
+    ax.text(x3 + 0.06, 1.70, "alerts", ha="left", va="bottom",
             fontsize=5.0, style="italic", color=MUTED)
 
     fig.savefig(FIG / "architecture.pdf")
@@ -180,19 +180,19 @@ def cppp_states():
     ax.set_aspect("equal")
     ax.axis("off")
 
-    obs = (0.92, 2.05)
-    can = (2.45, 2.05)
-    pro = (3.98, 2.05)
-    ret = (3.98, 0.85)
-    rej = (0.92, 0.85)
-    bw, bh = 0.92, 0.42
+    obs = (0.92, 2.00)
+    can = (2.45, 2.00)
+    pro = (3.98, 2.00)
+    ret = (3.98, 0.80)
+    rej = (0.92, 0.80)
+    bw, bh = 1.00, 0.46
 
     def state(cx, cy, label):
-        ax.add_patch(Rectangle((cx - bw / 2, cy - bh / 2), bw, bh,
-                               linewidth=0.9, edgecolor=EDGE,
-                               facecolor="white", zorder=3,
-                               joinstyle="round"))
-        ax.text(cx, cy, label, ha="center", va="center", fontsize=6.4,
+        ax.add_patch(FancyBboxPatch(
+            (cx - bw / 2, cy - bh / 2), bw, bh,
+            boxstyle="round,pad=0,rounding_size=0.08",
+            linewidth=0.9, edgecolor=EDGE, facecolor="white", zorder=3))
+        ax.text(cx, cy, label, ha="center", va="center", fontsize=6.2,
                 fontweight="bold", zorder=4)
 
     state(*obs, "observed")
@@ -201,45 +201,71 @@ def cppp_states():
     state(*ret, "retired")
     state(*rej, "rejected")
 
-    def label(x, y, text, ha="center", color=EDGE):
-        ax.text(x, y, text, ha=ha, va="center", fontsize=4.9, color=color)
+    def label(x, y, text, ha="center", color=EDGE, size=4.9):
+        ax.text(x, y, text, ha=ha, va="center", fontsize=size, color=color,
+                linespacing=1.1)
+
+    # initial pseudostate
+    ax.add_patch(Circle((obs[0], 2.52), 0.05, facecolor=EDGE,
+                        edgecolor=EDGE, zorder=6))
+    arrow(ax, (obs[0], 2.47), (obs[0], obs[1] + bh / 2))
 
     # observed -> canary
     arrow(ax, (obs[0] + bw / 2, obs[1]), (can[0] - bw / 2, can[1]))
-    label((obs[0] + can[0]) / 2, obs[1] + 0.30, "quorum, trust")
+    label((obs[0] + can[0]) / 2, 1.68,
+          "start\n[quorum $\\geq K$, trust $\\geq \\tau$]")
+
     # canary -> promoted
     arrow(ax, (can[0] + bw / 2, can[1]), (pro[0] - bw / 2, pro[1]))
-    label((can[0] + pro[0]) / 2, can[1] + 0.30, "canary pass")
-    # promoted -> retired
+    ax.text((can[0] + pro[0]) / 2, can[1] + 0.28,
+            "promote [canary passed]",
+            ha="center", va="bottom", fontsize=4.9, color=EDGE)
+
+    # promoted -> retired: operator action, or automatic decay on a tick
     arrow(ax, (pro[0], pro[1] - bh / 2), (ret[0], ret[1] + bh / 2))
-    label(pro[0] + 0.08, (pro[1] + ret[1]) / 2,
-          "tick $\\leq \\tau$, operator", ha="left")
+    label(pro[0] + 0.08, 1.43,
+          "tick [trust $\\leq \\tau$] / retire\noperator / retire", ha="left",
+          size=4.4)
+
     # observed -> rejected
     arrow(ax, (obs[0], obs[1] - bh / 2), (rej[0], rej[1] + bh / 2))
-    label(obs[0] + 0.08, (obs[1] + rej[1]) / 2, "operator", ha="left")
-    # canary -> retired
-    arrow(ax, (can[0] + 0.22, can[1] - bh / 2), (ret[0] - 0.22, ret[1] + bh / 2))
-    label(can[0] + 0.50, (can[1] + ret[1]) / 2 - 0.06, "hit, operator",
-          ha="right")
-    # self-loop: observe
+    label(obs[0] + 0.08, 1.40, "operator / reject", ha="left")
+
+    # canary -> retired: explicit operator action; a hit only sets canaryHit
+    arrow(ax, (can[0], can[1] - bh / 2), (ret[0] - 0.28, ret[1] + bh / 2))
+    label(can[0] + 0.72, 1.52, "operator / retire", ha="left")
+
+    # self-loop: observations accumulate; a hit is sticky
     ax.add_patch(FancyArrowPatch(
         (can[0] - 0.14, can[1] + bh / 2), (can[0] + 0.14, can[1] + bh / 2),
         arrowstyle="-|>", mutation_scale=6, linewidth=0.8, color=EDGE,
         connectionstyle="arc3,rad=-1.1", zorder=5))
-    ax.text(can[0], can[1] + 0.36, "observe", ha="center", va="bottom",
-            fontsize=4.9, color=MUTED)
+    ax.text(can[0], can[1] + 0.48,
+            "observe / canarySeen++, canaryHit |= hit",
+            ha="center", va="bottom", fontsize=4.9, color=MUTED)
 
-    # legacy import
+    # legacy import annotation
     ax.annotate("", xy=(obs[0] - bw / 2, obs[1]), xytext=(0.06, obs[1]),
                 arrowprops=dict(arrowstyle="-|>", color=RED, linewidth=0.8,
                                 linestyle=(0, (3, 2)), mutation_scale=7))
-    ax.text(0.06, obs[1] + 0.16, "legacy", ha="left", va="bottom",
-            fontsize=4.9, color=RED)
+    ax.text(0.06, obs[1] - 0.10, "import\n(legacy)", ha="left", va="top",
+            fontsize=4.6, color=RED, linespacing=1.1)
 
-    ax.text(W / 2, 0.10,
-            "Only the policy module may promote.  A promoted rule is never "
-            "observably below $\\tau$.",
-            ha="center", va="bottom", fontsize=5.4, color=MUTED)
+    # final pseudostates
+    for x in (ret[0], rej[0]):
+        ax.add_patch(Circle((x, 0.34), 0.07, facecolor="white",
+                            edgecolor=EDGE, linewidth=0.9, zorder=5))
+        ax.add_patch(Circle((x, 0.34), 0.038, facecolor=EDGE,
+                            edgecolor=EDGE, zorder=6))
+    arrow(ax, (ret[0], ret[1] - bh / 2), (ret[0], 0.41))
+    arrow(ax, (rej[0], rej[1] - bh / 2), (rej[0], 0.41))
+
+    ax.text(W / 2, 0.06,
+            "Promotion re-checks quorum and trust; only the policy module may "
+            "promote.\nA hit is permanent; no promoted rule is observably "
+            "below $\\tau$.",
+            ha="center", va="bottom", fontsize=4.8, color=MUTED,
+            linespacing=1.15)
 
     fig.savefig(FIG / "cppp_states.pdf")
     fig.savefig(FIG / "cppp_states.png")
