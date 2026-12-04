@@ -10,10 +10,13 @@ It contains the shipped enforcement path, the policy protocol and its tests,
 the TLA+ model, experiment code and measured result files, the generated tables
 and figures, the 22-D ONNX gate, and the manuscript build.
 
-**Status (2026-12-03).** Version 1.1.3. It corrects the two diagrams and the
-page layout in 1.1.2 without changing code or measured results. Version 1.1.2
-corrected the manuscript text in 1.1.1. Versions 1.1.2, 1.1.1, 1.1.0 and 1.0.9
-remain archived; nothing in them is cited here. Concept DOI:
+**Status (2026-12-04).** Version 1.1.4. It corrects the property-test count
+(10, matching Table 1 and the artifact), tightens one citation paraphrase, adds
+the canary-release positioning and the quorum-identity assumption, and de-scopes
+the advisory model explicitly. No code or measured result changed. Version 1.1.3
+corrected the two diagrams and the page layout; 1.1.2 corrected the manuscript
+text in 1.1.1. Earlier versions remain archived; nothing in them is cited here.
+Concept DOI:
 <https://doi.org/10.5281/zenodo.24435601>, which resolves to the latest archived
 version. Repository: <https://github.com/NameetAhire/natrix-auditable>.
 
@@ -21,7 +24,7 @@ version. Repository: <https://github.com/NameetAhire/natrix-auditable>.
 
 | Path | Contents |
 |---|---|
-| `Ai-Agent/proxy/policy/` | CPPP state machine, hash-chained SQLite store, and four tests (25 + 13 unit, poisoning, end-to-end) |
+| `Ai-Agent/proxy/policy/` | CPPP state machine, hash-chained SQLite store, and the protocol, store, poisoning, and end-to-end tests |
 | `Ai-Agent/proxy/` | The shipped request path: `server.js`, extractor, ONNX gate, config, DB, event bus |
 | `Ai-Agent/experiments/results/` | `policy_e2e.json` and `policy_poisoning.json` from the two protocol tests |
 | `Ai-Agent/models/csic_binary_22d/` | The shipped 22-D ONNX gate, feature schema and metadata |

@@ -1,13 +1,13 @@
 {
-  "package": "NATRIX_reproducibility_v1.1.3",
-  "version": "1.1.3",
-  "built_utc": "2026-12-03T10:34:05+00:00",
+  "package": "NATRIX_reproducibility_v1.1.4",
+  "version": "1.1.4",
+  "built_utc": "2026-12-04T04:06:52+00:00",
   "source_workspace": "NATRIX_Q1_Manuscript",
   "python": "3.11.8",
   "platform": "Windows-10-10.0.26300-SP0",
   "payload_files": 517,
-  "payload_bytes": 117506711,
-  "manifest_sha256": "6fd52d111132a00202e3f049b766144f9da86a37e3944f2d2d6afbc4e77a11ba",
+  "payload_bytes": 117515684,
+  "manifest_sha256": "026389f0442a9941c39339ac24a9fe8e1efd11dcbdf3d2605509bcce685dd8d6",
   "excluded": [
     "data/raw/** and request caches under data/processed/** (raw and derived corpora)",
     "experiments/results/**/*.parquet (request caches)",

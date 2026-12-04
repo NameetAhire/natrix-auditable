@@ -121,13 +121,15 @@ them. NATRIX is an inline HTTP attack detector. A deterministic stack,
 signatures plus an ONNX gate plus lexical rules, produces every verdict.
 A generative model sits beside it, explains alerts and maps them to
 MITRE ATT\&CK techniques, and is advisory by construction: it has no
-code path that writes policy. The only way a learned pattern can reach
-enforcement is the Candidate Policy Promotion Protocol (CPPP), a
-finite-state protocol that requires an independent quorum of witnesses,
-a trust floor, and a canary pass with zero benign hits. CPPP is
-specified in TLA+, model-checked, and mutation-tested, and it is the
-protocol the shipped proxy actually runs: enforcement reads only
-\texttt{policy.\allowbreak{}is\allowbreak{}Active(rule\allowbreak{}Id)}, and no learner writes the active set.
+code path that writes policy. The analyst is the least trusted component
+in the system, which is why it is the one the protocol is designed to
+contain. The only way a learned pattern can reach enforcement is the
+Candidate Policy Promotion Protocol (CPPP), a finite-state protocol that
+requires an independent quorum of witnesses, a trust floor, and a canary
+pass with zero benign hits. CPPP is specified in TLA+, model-checked,
+and mutation-tested, and it is the protocol the shipped proxy actually
+runs: enforcement reads only \texttt{policy.\allowbreak{}is\allowbreak{}Active(rule\allowbreak{}Id)}, and no
+learner writes the active set.
 
 That last point is the difference between a design paper and an
 engineering result. A verified specification that the runtime ignores is
@@ -224,12 +226,12 @@ fixed and vary the data. This paper holds the data fixed and varies the
 protocol: the corpus, the rows, the deduplication, and the learner stay
 the same, and only the split and the feature view change. Recent work
 extends the concern from data to measurement: auditing VirusTotal
-consensus thresholds shows that a benchmark's labels carry the
-aggregation rule of the tool that produced them
-\citep{huynh2026auditing}, and a standardised adversarial-evaluation
-protocol shows that reported robustness depends on the attack budget
-used to measure it \citep{gonzalez2026adversarial}. Both make the
-evaluation procedure the object of study.
+consensus thresholds shows that the threshold used to build a benchmark
+changes which samples enter training and therefore the performance that
+is reported \citep{huynh2026auditing}, and a standardised
+adversarial-evaluation protocol shows that reported robustness depends
+on the attack budget used to measure it \citep{gonzalez2026adversarial}.
+Both make the evaluation procedure the object of study.
 
 Formal methods have a long history in security protocol analysis, where
 the question is what an attacker can force the system to do rather than
@@ -243,6 +245,26 @@ required evidence. Zero-trust principles motivate the same separation of
 evidence producers from the policy owner \citep{nist2020zero}, and the
 argument for an interpretable contract over post-hoc explanation
 motivates keeping the verdict path deterministic \citep{rudin2019stop}.
+
+Canary release is a standard live-testing strategy in continuous
+deployment: a new version is exposed to a fraction of traffic, compared
+against a baseline, and withdrawn on regression
+\citep{schermann2016bifrost}, and systematic reviews of continuous
+deployment catalogue the surrounding practices and tools
+\citep{shahin2017continuous}. CPPP borrows the canary but changes the
+object, the evidence, and the guarantee. The object is a candidate rule,
+not a build; the evidence is request-level (a candidate firing on a
+request the deterministic stack allowed) rather than an aggregate error
+rate or latency signal; one hit is a permanent failure rather than a
+threshold on a metric; and promotion is a finite-state transition system
+with checked invariants rather than a pipeline script. Bifrost
+formalises the enactment of multi-phase live-testing strategies and
+automates their execution; it does not constrain who may promote a rule
+or make a single benign hit irrevocable. The quorum guard has a formal
+lineage in Byzantine quorum systems \citep{malkhi1998byzantine}, but
+CPPP does not claim Byzantine fault tolerance: it assumes authenticated,
+independent agents, and the quorum exists to stop one proposer, not a
+colluding majority.
 
 Generative models are now routinely proposed as security analysts, and
 the security of the interface is an active question. Prompt injection
@@ -369,6 +391,15 @@ tick when trust has fallen to \(\tau\), or by explicit operator action.
 \textbf{Observed to rejected} is an explicit operator decision. There is
 no \texttt{observed} to \texttt{promoted} transition and no single-agent
 path to enforcement.
+
+Quorum is only as strong as identity. It counts distinct authenticated
+identities, so \(K\) colluding identities would satisfy it; the protocol
+assumes an identity provider that makes Sybil identities hard and agents
+that fail independently. That assumption is stated rather than proved.
+Byzantine collusion, Sybil issuance, and model poisoning are out of
+scope, and no experiment in this paper creates them. Under the
+assumption, quorum removes the single-agent path to enforcement; without
+it, the guarantee degrades to the guarantee of the identity system.
 
 Trust is an integer level in \([0, \text{maxTrust}]\). A validation
 raises it by one, a tick lowers it by one, and a promoted rule whose
@@ -539,7 +570,7 @@ Two separate re-implementations guard against the specification and the
 code drifting apart. The Python reference \texttt{cppp.\allowbreak{}py} mirrors the
 TLA+ guards action for action and is enumerated breadth-first to depth
 9: 20,678 reachable states and 97,870 transitions, no invariant
-violation, and 13 property tests pass. The JavaScript implementation in
+violation, and 10 property tests pass. The JavaScript implementation in
 \texttt{proxy/\allowbreak{}policy/\allowbreak{}cppp.\allowbreak{}js} is the one the proxy runs; it is
 enumerated over the same action alphabet to 138 states and 332
 transitions with no violation, and its store layer passes 13 tests
@@ -1502,9 +1533,13 @@ Sybil identities, model poisoning, or supply-chain compromise, and the
 audit chain assumes an uncompromised storage root.
 
 \textbf{Advisory model.} The LLM analyst's explanations and playbooks
-are not evaluated for correctness or usefulness. The claim is
-architectural: the analyst has no write path to enforcement, and the
-paper measures the protocol, not the quality of its advice.
+are not evaluated for correctness or usefulness, and that is deliberate:
+the claim is containment, not advice quality. The analyst stands in for
+any proposer (an LLM, a rules engine, or a human), and the protocol is
+exercised against a stronger proposer that submits arbitrary rules and
+votes. Evaluating explanations would measure a component the enforcement
+path does not consume; the property that matters is that no output of
+the analyst reaches policy without the same guards.
 
 \textbf{Migration.} Importing pre-protocol rules as \texttt{observed}
 means a deployment loses learned protection until rules re-earn

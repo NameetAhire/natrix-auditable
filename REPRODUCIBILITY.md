@@ -6,10 +6,12 @@ This archive is the artifact for:
 > Attack Detection.** Nameet Sudam Ahire and D. D. Ambawade. Submitted to the
 > *Journal of Information Security and Applications*, 2026.
 
-Version 1.1.3 corrects the two diagrams and the page layout in 1.1.2; no code
-or measured result changed. Version 1.1.2 corrected the manuscript text in
-1.1.1. Versions 1.1.2, 1.1.1, 1.1.0 and 1.0.9 remain archived; nothing in them
-is cited here.
+Version 1.1.4 corrects the property-test count (10, matching Table 1 and the
+artifact), tightens one citation paraphrase, adds the canary-release positioning
+and the quorum-identity assumption, and de-scopes the advisory model explicitly.
+No code or measured result changed. Version 1.1.3 corrected the two diagrams and
+the page layout; 1.1.2 corrected the manuscript text in 1.1.1. Earlier versions
+remain archived; nothing in them is cited here.
 
 ## 1. Scope and status
 
