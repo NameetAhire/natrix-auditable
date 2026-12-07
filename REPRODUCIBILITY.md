@@ -6,16 +6,21 @@ This archive is the artifact for:
 > Attack Detection.** Nameet Sudam Ahire and D. D. Ambawade. Submitted to the
 > *Journal of Information Security and Applications*, 2026.
 
-Version 1.1.5 updates the 33-page JISA manuscript build (`NATRIX_jisa.pdf`,
-33 references), adds `Table 8` (bounded syntactic transformation sensitivity)
-plus `Appendices A--B` (`Table A.1` 22-D feature contract and `Table B.1` TLA+
-transition/invariant definitions), clarifies `Section 7` Panel C separation
-and `Section 8.1` CNN/GBM baselines, removes the redundant reporting-checklist
-appendix, and aligns author/UK-English conventions; no proxy policy code or
-underlying experimental run changed. Version 1.1.4 corrected the property-test
-count (10), tightened one citation paraphrase, added canary-release
-positioning and quorum-identity assumption, and de-scoped the advisory model.
-Earlier versions remain archived; nothing in them is cited here.
+Version 1.1.6 corrects the abstract, Discussion, and Conclusion so the
+10.13 pp figure is attributed to the full bounded-transformation suite rather
+than dilution alone (dilution-only loss is 11.27 pp), marks the overlapping
+operator slices and the three no-op operators in Table 8, tightens the
+AI-augmented-SOC citation, and scopes the canary-stratification claim; no code,
+experiment, or measured result changed. Version 1.1.5 updated the 33-page JISA
+manuscript build (`NATRIX_jisa.pdf`, 33 references), added `Table 8` (bounded
+syntactic transformation sensitivity) plus `Appendices A--B` (`Table A.1` 22-D
+feature contract and `Table B.1` TLA+ transition/invariant definitions),
+clarified `Section 7` Panel C separation and `Section 8.1` CNN/GBM baselines,
+removed the redundant reporting-checklist appendix, and aligned
+author/UK-English conventions. Version 1.1.4 corrected the property-test count
+(10), tightened one citation paraphrase, added canary-release positioning and
+quorum-identity assumption, and de-scoped the advisory model. Earlier versions
+remain archived; nothing in them is cited here.
 
 ## 1. Scope and status
 

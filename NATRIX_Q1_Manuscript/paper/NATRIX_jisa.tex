@@ -85,7 +85,7 @@ adversarial candidates, none promotes without canary evidence; among the
 twenty with canary evidence, all ten poisoned rules are retired by one
 benign hit. CPPP cannot judge rule quality, and an inert rule passes.
 Inline cost is 0.336 ms median (0.654 ms p95) over 9,700 requests;
-detector ranking is corpus-conditional, and non-adaptive dilution drops
+detector ranking is corpus-conditional, and non-adaptive transformations drop
 CSIC recall by 10.13 pp.
 \end{abstract}
 
@@ -277,9 +277,9 @@ independent agents, and the quorum exists to stop one proposer, not a
 colluding majority.
 
 Generative models are now routinely proposed as security analysts in
-AI-augmented security operations centres, where systematic reviews note
-unresolved risks from hallucination, prompt injection, and unsafe
-autonomous remediation \citep{srinivas2025ai, liu2024formalizing}. Prompt
+AI-augmented security operations centres, where a recent survey notes
+unresolved risks from hallucination, data leakage, and adversarial
+robustness \citep{srinivas2025ai}. Prompt
 injection shows that a model which consumes attacker-controlled text can
 be induced to produce attacker-chosen output \citep{liu2024formalizing}.
 NATRIX takes the consequence seriously: because the model's output is
@@ -424,9 +424,8 @@ observations with probability \((1 - p)^N\); rejecting rate \(p\) at
 significance \(\alpha\) therefore requires
 \(N \ge \lceil \ln \alpha / \ln(1 - p) \rceil\) (at \(\alpha = 0.05\),
 \(N = 50\) catches \(p \ge 5.8\%\), whereas catching \(p = 0.1\%\)
-requires \(N \ge 2{,}995\)). Raising \(N\) or stratifying clean
-observations by route changes only the runtime budget \texttt{CanaryObs}
-and preserves every state invariant. \textbf{Promoted to retired} happens on a scheduler
+requires \(N \ge 2{,}995\)). Raising \(N\) changes only the TLA+ constant \texttt{CanaryObs}
+and preserves every state invariant; stratifying clean observations by route changes the sampling procedure and is outside the checked model. \textbf{Promoted to retired} happens on a scheduler
 tick when trust has fallen to \(\tau\), or by explicit operator action.
 \textbf{Observed to rejected} is an explicit operator decision. There is
 no \texttt{observed} to \texttt{promoted} transition and no single-agent
@@ -1109,7 +1108,7 @@ Although adaptive adversarial optimisation against the runtime gate is
 out of scope, a deployed WAF routinely encounters deterministic
 syntactic obfuscations. To quantify stability under common
 transformations, we apply up to three applicable deterministic operators
-per request (selected reproducibly by payload hash from seven operators:
+per request (selected reproducibly by payload hash from seven candidate operators:
 SQL/HTML keyword case swap, \texttt{/**/} comment insertion between SQL
 tokens, first-character percent encoding, double percent encoding
 \texttt{\%25}, space-to-\texttt{+} substitution, traversal encoding
@@ -1126,7 +1125,7 @@ non-adaptive and are not verified for post-mutation exploitability.
 per payload, thresholds calibrated on clean OOF predictions at FPR
 \(\le 2\%\)). \texttt{v3-D} adds nine diagnostic per-parameter and path
 maxima to the 22-D \texttt{v3} contract. CRS PL1 values are replayed
-against the identical mutated corpus.}\label{tab:evasion}
+against the identical mutated corpus. Operator rows overlap (a payload may receive up to three operators), so evaded counts are not additive. The four operators that fired on the URL-encoded CSIC payloads are shown; first-character percent encoding, space-to-plus substitution, and traversal encoding found no applicable raw form.}\label{tab:evasion}
 \begin{tabular}{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.3100}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0950}}
@@ -1158,8 +1157,9 @@ attacks it originally blocked (61.11\% to 0.00\%), whereas the shipped
 and decoded keyword matching remain above threshold. Conversely,
 NATRIX drops 10.13 percentage points overall (92.60\% to 82.47\%, 2,639
 evaded, partly offset by 1,023 previously missed payloads whose encodings
-triggered detection), and nearly all of that drop stems from
-benign-parameter dilution (-11.27 pp on \(n=14{,}338\)), because
+triggered detection). The largest single-operator loss is
+benign-parameter dilution (-11.27 pp on \(n=14{,}338\); operator groups overlap,
+so the slices are not additive), because
 request-wide ratios (\texttt{special\_char\_ratio},
 \texttt{hex\_encoding\_ratio}) shrink when inert bytes are appended.
 Adding nine diagnostic per-parameter and path maxima (\texttt{v3-D},
@@ -1276,8 +1276,8 @@ Third, \textbf{detector performance is inseparable from evaluation
 protocol and enforcement predicates}. Under identical rows and thresholds,
 split assumptions shift the payload-minus-full gap by +26.17 points on
 CSIC versus +0.73 on SR-BH; in-process ONNX cuts inline p95 from
-3.78 ms (loopback IPC) to 0.654 ms; deterministic dilution drops CSIC
-recall by 10.13 pp while NATRIX survives SQL comments where CRS PL1
+3.78 ms (loopback IPC) to 0.654 ms; deterministic transformations drop CSIC
+recall by 10.13 pp overall (11.27 pp under dilution alone) while NATRIX survives SQL comments where CRS PL1
 collapses; and the live conjunction predicate trades 58 points of CSIC
 recall for benign suppression. Neither corpus ranking nor probe-suite
 pass rate implies universal state-of-the-art classification.
@@ -1338,7 +1338,7 @@ re-implementations (10 Python property tests, 25 JavaScript tests, 13
 store checks) match runtime proxy enforcement, retiring 10/10 poisoned
 candidates while leaving operator proposals unenforced until
 corroborated. Across four corpora, detector rankings invert between P1
-and P2 splits (+26.17 points on CSIC), non-adaptive dilution reduces
+and P2 splits (+26.17 points on CSIC), non-adaptive transformations reduce
 recall by 10.13 pp, and live safety relies on a recall-limiting
 conjunction---showing why inline defence requires verified promotion
 governance alongside detector scoring.
