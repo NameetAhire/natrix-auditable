@@ -2,7 +2,7 @@
 
 Artifact for the manuscript:
 
-> Ahire Nameet Sudam and D. D. Ambawade, "NATRIX: A Model-Checked Promotion
+> Nameet Sudam Ahire and D. D. Ambawade, "NATRIX: A Model-Checked Promotion
 > Protocol for Advisory AI in Inline HTTP Attack Detection," submitted to the
 > *Journal of Information Security and Applications*, 2026.
 
@@ -10,13 +10,19 @@ It contains the shipped enforcement path, the policy protocol and its tests,
 the TLA+ model, experiment code and measured result files, the generated tables
 and figures, the 22-D ONNX gate, and the manuscript build.
 
-**Status (2026-12-04).** Version 1.1.4. It corrects the property-test count
-(10, matching Table 1 and the artifact), tightens one citation paraphrase, adds
-the canary-release positioning and the quorum-identity assumption, and de-scopes
-the advisory model explicitly. No code or measured result changed. Version 1.1.3
-corrected the two diagrams and the page layout; 1.1.2 corrected the manuscript
-text in 1.1.1. Earlier versions remain archived; nothing in them is cited here.
-Concept DOI:
+**Status (2026-12-07).** Version 1.1.5. It brings the JISA submission build to
+full *Guide for authors* compliance across 33 pages (33 references, 223-word
+abstract): standardises author names and UK English prose, clarifies Section 7
+Panel C poisoned-vs-attack separation, documents the CNN/GBM/stack comparator
+specifications in Section 8.1, incorporates the archived bounded syntactic
+transformation sensitivity analysis (`Table 8`), moves `Acknowledgements`
+immediately before `References`, removes the redundant `Appendix C` reporting
+checklist, and adds `Appendices A--B` (complete 22-D feature contract and
+TLA+ transition/invariant predicates). Version 1.1.4 corrected the
+property-test count (10, matching Table 1 and the artifact), tightened one
+citation paraphrase, added the canary-release positioning and the
+quorum-identity assumption, and explicitly de-scoped the advisory model. Earlier
+versions remain archived; nothing in them is cited here. Concept DOI:
 <https://doi.org/10.5281/zenodo.24435601>, which resolves to the latest archived
 version. Repository: <https://github.com/NameetAhire/natrix-auditable>.
 

@@ -18,7 +18,7 @@ TLC checks thirteen invariants: `TypeOK`, `NoPromotionWithoutCanary`,
 | property tests (`experiments/tests/test_formal.py`) | 10 passed |
 | exhaustive BFS, depth 9 | 20,678 reachable states, 97,870 transitions |
 | BFS invariant violations | none |
-| JavaScript exhaustive BFS | 138 states, 332 transitions, no violation |
+| JavaScript unit, BFS, and mutant suite (`test_cppp.js`) | 25 passed (16 unit, 138-state/332-edge BFS, 8/8 mutants) |
 | TLA+ mutation test | 9/9 mutants killed, all expected |
 | store tests (`proxy/policy/test_store.js`) | 13 passed |
 | audit-chain tamper test | detected at the modified row |

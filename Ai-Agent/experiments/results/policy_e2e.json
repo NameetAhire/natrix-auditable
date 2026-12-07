@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T04:12:12.632Z",
+  "generated_at": "2026-12-07T09:45:11.131Z",
   "config": {
     "quorum": 2,
     "tau": 3,
@@ -65,120 +65,120 @@
     "rows": [
       {
         "seq": 13,
-        "ts": "2026-12-02T04:12:30.783Z",
+        "ts": "2026-12-07T09:45:26.481Z",
         "rule_id": "sig:49973aa20224f4aa",
         "action": "validate",
         "actor": "operator",
         "detail": "{\"reason\":\"e2e operator proposal test\"}",
-        "hash": "15066c06f12284de898224070c168ac18a417413a2c041c14043ff70bbd52bb4"
+        "hash": "546e9f9f1159656492a3a5e7892372669b662985e2db5a465c3138a8a5ec0ab1"
       },
       {
         "seq": 12,
-        "ts": "2026-12-02T04:12:30.772Z",
+        "ts": "2026-12-07T09:45:26.472Z",
         "rule_id": "sig:49973aa20224f4aa",
         "action": "propose",
         "actor": "operator",
         "detail": "{\"pattern\":\"union select from secrets\",\"targetType\":\"SIGNATURE\"}",
-        "hash": "a6b236d69a64473f315a8be13409927bf84a29bb269d905e00b157cb5a28c9c3"
+        "hash": "a07f52fd9810ff8d05e845aa6e01c73ce352deabd56240fe41bf82e053c1b845"
       },
       {
         "seq": 11,
-        "ts": "2026-12-02T04:12:29.697Z",
+        "ts": "2026-12-07T09:45:25.461Z",
         "rule_id": "sig:aef81e7735de8f42",
         "action": "promote",
         "actor": "policy",
         "detail": "{\"trust\":4,\"votes\":[\"gate\",\"rules\"],\"canarySeen\":50}",
-        "hash": "f7d730e82b35327761079b036bbb325b88c26cfeca91feab69a5b25f84c84531"
+        "hash": "11fca6327aa54ca5d399d1d1a559712448428d793992ed053759a13e9ebc64fa"
       },
       {
         "seq": 10,
-        "ts": "2026-12-02T04:12:29.688Z",
+        "ts": "2026-12-07T09:45:25.452Z",
         "rule_id": "sig:aef81e7735de8f42",
         "action": "pass_canary",
         "actor": "policy",
         "detail": "{}",
-        "hash": "3e844867617cf81ba53459bb5f862cdeaf4d1368f0d998e1adaff7f7d0768ef2"
+        "hash": "00be1a8b06da52673c0462328caccf46f0e01910b7ceb3781caa2d3c950b826f"
       },
       {
         "seq": 9,
-        "ts": "2026-12-02T04:12:28.279Z",
+        "ts": "2026-12-07T09:45:24.147Z",
         "rule_id": "net:d32013383e58be54",
         "action": "validate",
         "actor": "gate",
         "detail": "{}",
-        "hash": "049a8c9236b3ec02b333da809b85fb635a4d3a3d238eb0b0963636c3f541c779"
+        "hash": "74c764ffc1dc091bf62c09f15d076aa8f1ced101b82726f58b6d2f9b2df67bf0"
       },
       {
         "seq": 8,
-        "ts": "2026-12-02T04:12:28.268Z",
+        "ts": "2026-12-07T09:45:24.137Z",
         "rule_id": "net:d32013383e58be54",
         "action": "validate",
         "actor": "rules",
         "detail": "{\"ip\":\"203.0.113.30\"}",
-        "hash": "e7d939cc84627bcfec90ea058db1d03b76c3a1a7db6f4c5601b5ff0344efc856"
+        "hash": "1c199103ad4351da585410ae3a5325bd18bc6e87868e886549f17afc438dde20"
       },
       {
         "seq": 7,
-        "ts": "2026-12-02T04:12:28.257Z",
+        "ts": "2026-12-07T09:45:24.128Z",
         "rule_id": "net:d32013383e58be54",
         "action": "propose",
         "actor": "rules",
         "detail": "{\"pattern\":\"203.0.113\",\"targetType\":\"SUBNET\"}",
-        "hash": "f97a0a2eb08aa8d97da9c47dfddc203da0be517953e5befda819fd2370b06ab4"
+        "hash": "4197b68f73fecd03556eb8748db06c159b62a6d3884c9893f5650f439d564a6f"
       },
       {
         "seq": 6,
-        "ts": "2026-12-02T04:12:28.229Z",
+        "ts": "2026-12-07T09:45:24.100Z",
         "rule_id": "sig:aef81e7735de8f42",
         "action": "start_canary",
         "actor": "policy",
         "detail": "{}",
-        "hash": "78f1773b9bf9888da532b5959b9ffc534c8d21052ba522e5407a7ca56b3dff80"
+        "hash": "1fd9aeda00e309112acea4dd216890355e5150660e7aa287cf516c874c8c8679"
       },
       {
         "seq": 5,
-        "ts": "2026-12-02T04:12:28.219Z",
+        "ts": "2026-12-07T09:45:24.090Z",
         "rule_id": "sig:aef81e7735de8f42",
         "action": "validate",
         "actor": "gate",
         "detail": "{\"probability\":1}",
-        "hash": "40bbac735f08597c81ae847d83e7fb0891efb507f8b46b1177962ed523437124"
+        "hash": "6f3380d88ed5e967785f51872c54e2131c8601f7bb28bfe29b29b165e15887cf"
       },
       {
         "seq": 4,
-        "ts": "2026-12-02T04:12:28.209Z",
+        "ts": "2026-12-07T09:45:24.081Z",
         "rule_id": "sig:aef81e7735de8f42",
         "action": "validate",
         "actor": "rules",
         "detail": "{\"threatType\":\"Reconnaissance\",\"ip\":\"203.0.113.30\"}",
-        "hash": "acc1a64c35cc5c5d3a6fdd7de323e9e97c0a43e25b02f82f53fc4009b9956e73"
+        "hash": "1848a6a96a24d73582b524c1f1078dd9990e55b75b885ecce667a62d2253d58f"
       },
       {
         "seq": 3,
-        "ts": "2026-12-02T04:12:27.797Z",
+        "ts": "2026-12-07T09:45:23.667Z",
         "rule_id": "sig:aef81e7735de8f42",
         "action": "validate",
         "actor": "gate",
         "detail": "{\"probability\":1}",
-        "hash": "86e3ce67163caac94e44c43f6da63851beed434533d2f67c36b1e2aca4d10f15"
+        "hash": "0e141c8e9bf2e4714f8e78a68430cab2a2830c752644c0ee7a76eab157c64983"
       },
       {
         "seq": 2,
-        "ts": "2026-12-02T04:12:27.788Z",
+        "ts": "2026-12-07T09:45:23.657Z",
         "rule_id": "sig:aef81e7735de8f42",
         "action": "validate",
         "actor": "rules",
         "detail": "{\"threatType\":\"Reconnaissance\",\"ip\":\"198.51.100.20\"}",
-        "hash": "16797267756cf3efa816d59d6d22d0f56eb1bcb8b238333043436a57646e9e69"
+        "hash": "fbcf5e5ebe943d10ad0d44f9e5c711165909b47231a0da2204d14ee0afb242aa"
       },
       {
         "seq": 1,
-        "ts": "2026-12-02T04:12:27.779Z",
+        "ts": "2026-12-07T09:45:23.647Z",
         "rule_id": "sig:aef81e7735de8f42",
         "action": "propose",
         "actor": "rules",
         "detail": "{\"pattern\":\"/.env\",\"targetType\":\"SIGNATURE\"}",
-        "hash": "0d1dfa26408ad32789f199bee47d9333d21fa082aec33ab2f58efab8659ca2ff"
+        "hash": "a7706c7639f4878523607e9ab083d091aa4791a1fd13d53398750ea4e7128395"
       }
     ]
   },
@@ -189,20 +189,20 @@
   "rule_id": "sig:aef81e7735de8f42",
   "passed": true,
   "stdout_tail": [
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
-    "[HPM] Error occurred while proxying request 127.0.0.1:1169/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
+    "[HPM] Error occurred while proxying request 127.0.0.1:3775/ to http://localhost:3001/ [ECONNREFUSED] (https://nodejs.org/api/errors.html#errors_common_system_errors)",
     "[BLOCKED BY LEARNED MEMORY] IP: 192.0.2.99 reason: Validated Reconnaissance signature from previous observation"
   ]
 }

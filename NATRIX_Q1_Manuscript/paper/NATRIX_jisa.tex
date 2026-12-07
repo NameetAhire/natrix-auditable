@@ -8,24 +8,26 @@
 \usepackage{needspace}
 \usepackage{array}
 \usepackage{calc}
-\usepackage{lscape}
 \usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{url}
 \usepackage{xurl}
-% xurl permits a break anywhere, which can split a DOI mid-token.  Restrict
-% breaks to punctuation so identifiers stay readable and copy-pasteable.
+% Keep protocol schemes like https:// together while permitting clean breaks
+% after slashes and punctuation inside long URLs/DOIs.
 \makeatletter
-\def\UrlBreaks{\do\-\do\/}
+\def\UrlBreaks{\do\-\do\_\do\.\do\=\do\?\do\&}
+\def\UrlBigBreaks{\do\/}
 \makeatother
 \usepackage[hidelinks]{hyperref}
+\pdfstringdefDisableCommands{\def\corref#1{}}
 \usepackage{microtype}
 \usepackage{etoolbox}
 \AtBeginEnvironment{longtable}{\footnotesize}
-\AtBeginEnvironment{thebibliography}{\small\raggedright}
+\AtBeginEnvironment{thebibliography}{\small\raggedright\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 % Product names break badly at their capital letters (``Ope-nAppSec'').
 \hyphenation{OpenAppSec ModSecurity}
-\renewcommand{\arraystretch}{0.93}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
 % Pandoc's longtable captions default to a 4in measure, which makes them hang
 % inside the table block.  Match the text width instead.
 \setlength{\LTcapwidth}{\textwidth}
@@ -35,15 +37,14 @@
 % switching the whole manuscript to ragged-right.
 \setlength{\emergencystretch}{2em}
 
-% Pandoc emits \tightlist for compact lists; elsarticle does not define it.
-\providecommand{\tightlist}{}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
 
 % Keep section and subsection headings with enough following text to avoid
 % a heading stranded at the bottom of a page.
 \let\NATRIXsection\section
-\renewcommand{\section}{\needspace{7\baselineskip}\NATRIXsection}
+\renewcommand{\section}{\needspace{4\baselineskip}\NATRIXsection}
 \let\NATRIXsubsection\subsection
-\renewcommand{\subsection}{\needspace{6\baselineskip}\NATRIXsubsection}
+\renewcommand{\subsection}{\needspace{3.5\baselineskip}\NATRIXsubsection}
 
 \graphicspath{{../}{./}}
 \journal{J. Inf. Secur. Appl.}
@@ -55,7 +56,7 @@
 \title{NATRIX: A Model-Checked Promotion Protocol for Advisory AI in
 Inline HTTP Attack Detection}
 
-\author[a]{Ahire Nameet Sudam\corref{cor1}}
+\author[a]{Nameet Sudam Ahire\corref{cor1}}
 \ead{nameet.ahire25@spit.ac.in}
 \author[b]{D. D. Ambawade}
 \ead{dd_ambawade@spit.ac.in}
@@ -64,28 +65,28 @@ Inline HTTP Attack Detection}
 \cortext[cor1]{Corresponding author.}
 
 \begin{abstract}
-Learned defenses for web traffic are evaluated as classifiers, but
+Learned defences for web traffic are evaluated as classifiers, but
 deployed systems also change their own policy while serving requests.
 Scoring a request and promoting a rule are different authorities, and
 most designs leave the second implicit. We present NATRIX, an inline
 HTTP attack detector in which a generative model is advisory by
 construction, the deterministic stack decides every verdict, and the
-only bridge from learned advice to enforcement is a model-checked
-protocol. The Candidate Policy Promotion Protocol (CPPP) admits a
-candidate only through an independent quorum, a trust floor, and a
-canary that requires N observations with zero benign hits; a hit is
-permanent, and pre-protocol rules are imported as observed, not
-grandfathered. It is specified in TLA+, checked over thirteen invariants
-in two configurations, and re-implemented twice; nine of nine mutants
-are killed and a depth-9 enumeration covers 20,678 states. In the
-shipped proxy, two sightings open a canary, fifty clean observations
-promote a signature, the third sighting is blocked by the learned rule,
-and an operator proposal stays observed. Against forty adversarial
-candidates, none is promoted without canary evidence; of the twenty that
-receive canary evidence, ten are retired by one benign hit. The bound is
-explicit: CPPP cannot judge rule quality, and an inert rule passes.
-Inline cost is 0.336 ms median and 0.654 ms p95 over 9,700 requests, and
-detector ranking is corpus-conditional.
+only bridge from advice to enforcement is a model-checked protocol. The
+Candidate Policy Promotion Protocol (CPPP) requires an independent
+quorum, a trust floor, and a canary requiring \(N\) observations with
+zero benign hits; hits are permanent, and pre-protocol rules import as
+observed rather than grandfathered. Specified in TLA+, CPPP is checked
+over thirteen invariants in two configurations and re-implemented twice;
+9/9 mutants are killed and a depth-9 enumeration covers 20,678 states.
+In the shipped proxy, two sightings open a canary, fifty clean
+observations promote a signature, the third sighting is blocked by the
+learned rule, and an operator proposal stays observed. Across forty
+adversarial candidates, none promotes without canary evidence; among the
+twenty with canary evidence, all ten poisoned rules are retired by one
+benign hit. CPPP cannot judge rule quality, and an inert rule passes.
+Inline cost is 0.336 ms median (0.654 ms p95) over 9,700 requests;
+detector ranking is corpus-conditional, and non-adaptive dilution drops
+CSIC recall by 10.13 pp.
 \end{abstract}
 
 \begin{keyword}
@@ -128,7 +129,7 @@ Candidate Policy Promotion Protocol (CPPP), a finite-state protocol that
 requires an independent quorum of witnesses, a trust floor, and a canary
 pass with zero benign hits. CPPP is specified in TLA+, model-checked,
 and mutation-tested, and it is the protocol the shipped proxy actually
-runs: enforcement reads only \texttt{policy.\allowbreak{}is\allowbreak{}Active(rule\allowbreak{}Id)}, and no
+runs: enforcement reads only \texttt{policy.\allowbreak{}isActive(ruleId)}, and no
 learner writes the active set.
 
 That last point is the difference between a design paper and an
@@ -143,34 +144,44 @@ remains a candidate. We also report the case where the protocol is
 attacked: forty adversarial candidates, half of them submitted without
 canary evidence, none of which reaches enforcement.
 
-\textbf{Contributions.} 1. \textbf{Advisory autonomy as an enforced
-architecture.} A generative model is in the loop but has no write path
-to policy by construction, and the deterministic stack decides every
-verdict. The paper states the exact authority graph and the two static
-controls, IP block and rate limit, that are deployment configuration and
-therefore outside the protocol. 2. \textbf{CPPP, a promotion protocol
-with evidence-coupled canaries.} Quorum, integer trust, a canary that
-requires N observations and zero benign hits, sticky hits, atomic
-retirement, and a legacy-import rule that demotes pre-protocol rules to
-\texttt{observed} and audits them instead of grandfathering them. 3.
-\textbf{Verification that is sensitive to its own guards.} Thirteen TLA+
-invariants over two configurations (925 and 430,453 generated states), a
-mutation test that kills 9 of 9 mutants, a separate Python
-re-implementation enumerated breadth-first to depth 9 (20,678 states,
-97,870 transitions), and a JavaScript re-implementation enumerated to
-138 states and 332 transitions. 4. \textbf{Enforcement evidence, not
-only specification.} An end-to-end trace through the shipped proxy, a
-hash-chained audit log, an operator-proposal regression, and a boot-time
-migration that demotes legacy active rules. 5. \textbf{An
-adversarial-proposer evaluation.} Forty candidates, including rules that
-would block benign traffic, measured against the protocol's claim that
-no single witness and no canary hit can reach enforcement. 6.
-\textbf{Context, honestly bounded.} The detector's ranking depends on
-the split protocol and the feature view; the inline path costs 0.336 ms
-median and 0.654 ms p95; and the deployment audit shows the enforced
-decision is a conjunction that costs recall.
+\noindent\textbf{Contributions.}
+\begin{enumerate}
+\setlength{\itemsep}{3pt}
+\setlength{\parskip}{0pt}
+\setlength{\topsep}{4pt}
+\item \textbf{Advisory autonomy as an enforced architecture.}
+A generative model is in the loop but has no write path to policy by
+construction, and the deterministic stack decides every verdict. The
+paper states the exact authority graph and the two static controls, IP
+block and rate limit, that are deployment configuration and therefore
+outside the protocol.
+\item \textbf{CPPP, a promotion protocol with evidence-coupled canaries.}
+Quorum, integer trust, a canary that requires \(N\) observations and zero
+benign hits, sticky hits, atomic retirement, and a legacy-import rule
+that demotes pre-protocol rules to \texttt{observed} and audits them
+instead of grandfathering them.
+\item \textbf{Verification that is sensitive to its own guards.}
+Thirteen TLA+ invariants over two configurations (925 and 430,453
+generated states), a mutation test that kills 9 of 9 mutants, a separate
+Python re-implementation enumerated breadth-first to depth 9 (20,678
+states, 97,870 transitions), and a JavaScript re-implementation
+enumerated to 138 states and 332 transitions alongside eight
+runtime guard mutants.
+\item \textbf{Enforcement evidence, not only specification.}
+An end-to-end trace through the shipped proxy, a hash-chained audit log,
+an operator-proposal regression, and a boot-time migration that demotes
+legacy active rules.
+\item \textbf{An adversarial-proposer evaluation.}
+Forty candidates, including rules that would block benign traffic,
+measured against the protocol's claim that no single witness and no
+canary hit can reach enforcement.
+\item \textbf{Context, honestly bounded.}
+The detector's ranking depends on the split protocol and the feature
+view; the inline path costs 0.336 ms median and 0.654 ms p95; and the
+deployment audit shows the enforced decision is a conjunction that costs
+recall.
+\end{enumerate}
 
-\begin{quote}
 \textbf{Non-contributions.} Not a new classifier and not state of the
 art: under a deployment-like split a lexical full-request baseline is
 stronger than NATRIX on all three corpora. CPPP is a safety layer, not a
@@ -180,7 +191,6 @@ uses a fixed synthetic corpus and an adversarial proposer, not live
 traffic. The deployment audit is a fixed labelled probe suite, not a
 shadow-mode trial. There is no adaptive-adversary evaluation of the
 detector and no Byzantine-fault-tolerance claim for the protocol.
-\end{quote}
 
 \section{Related work}\label{related-work}
 
@@ -266,15 +276,17 @@ CPPP does not claim Byzantine fault tolerance: it assumes authenticated,
 independent agents, and the quorum exists to stop one proposer, not a
 colluding majority.
 
-Generative models are now routinely proposed as security analysts, and
-the security of the interface is an active question. Prompt injection
-shows that a model which consumes attacker-controlled text can be
-induced to produce attacker-chosen output \citep{liu2024formalizing}.
+Generative models are now routinely proposed as security analysts in
+AI-augmented security operations centres, where systematic reviews note
+unresolved risks from hallucination, prompt injection, and unsafe
+autonomous remediation \citep{srinivas2025ai, liu2024formalizing}. Prompt
+injection shows that a model which consumes attacker-controlled text can
+be induced to produce attacker-chosen output \citep{liu2024formalizing}.
 NATRIX takes the consequence seriously: because the model's output is
-untrusted, it is not connected to policy at all. The paper's protocol is
-therefore evaluated against a \emph{stronger} proposer than the model,
-one that can submit arbitrary rules and arbitrary votes, rather than
-against the model itself.
+untrusted, it is excluded from the policy authority altogether. The
+paper's protocol is therefore evaluated against a \emph{stronger}
+proposer than the model, one that can submit arbitrary rules and
+arbitrary votes, rather than against the model itself.
 
 \textbf{Positioning.} The individual components predate this paper. The
 contribution is the enforced separation of advice from authority, the
@@ -282,7 +294,7 @@ model-checked bridge between them, and the evidence that the bridge is
 in the shipped request path rather than only in a specification.
 
 \section{System, authority graph, and threat
-model}\label{system-authority-graph-and-threat-model}
+model}\label{sec:system}
 
 NATRIX is shaped by four constraints. The verdict is inline: a request
 must receive allow, block, or challenge before the application processes
@@ -295,21 +307,27 @@ property, not a policy.
 
 Figure~\ref{fig:architecture} shows the shipped architecture. The synchronous band has three
 stages. \textbf{Telemetry and extraction} parses the request, normalises
-method, path, query, headers, and body, and computes the 22-dimensional
-contract; it does not decide. The \textbf{detector stack} applies
+method, path, query, headers, and body, computes the 22-dimensional
+contract (specified in \ref{sec:app-contracts}, Table~\ref{tab:feature-contract}),
+and caches the normalised request string (\texttt{natrixFeaturePayload})
+on the request object; it does not decide. The \textbf{detector stack} applies
 deterministic signatures, the inline ONNX gate, and the learned patterns
 that CPPP has promoted. The \textbf{verdict} is produced by the
 orchestration logic and is the only place a block is emitted. The
 asynchronous band contains the \textbf{learners} (signature, subnet, and
-user-agent candidates), the \textbf{CPPP policy authority}, the
+user-agent candidates, which consume the cached payload rather than a
+re-parsed body), the \textbf{CPPP policy authority}, the
 \textbf{operator}, and the \textbf{LLM analyst}. Only CPPP writes the
 active set; the detector stack reads it through
-\texttt{policy.\allowbreak{}is\allowbreak{}Active(rule\allowbreak{}Id)}, which is an O(1) lookup against an
-in-memory set.
+\texttt{policy.\allowbreak{}isActive(ruleId)}, which is an \(O(1)\) lookup against an
+in-memory set. The LLM analyst subscribes asynchronously to
+\texttt{soc:alerts} and emits \texttt{soc:llm\_analysis}, which
+updates only the operator timeline and log tables (\texttt{ruleId: null})
+with no handle to the policy module.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=4.9in,height=\textheight,keepaspectratio,alt={Figure 1. Shipped NATRIX architecture, drawn as a UML component-style view: components use UML component notation, the client and operator are actors, and arrows are labelled data and authority flows. The synchronous band produces the per-request verdict and is the only band timed by the latency benchmark. The asynchronous band proposes, audits, and retires. The solid edge from CPPP to the detector stack is the only write path into enforcement; the dashed edge from the LLM analyst is terminated because no such path exists in the code.}]{figures/architecture.pdf}
+\includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{figures/architecture.pdf}
 \caption{Shipped NATRIX architecture, drawn as a UML
 component-style view: components use UML component notation, the client
 and operator are actors, and arrows are labelled data and authority
@@ -323,11 +341,11 @@ code.}\label{fig:architecture}
 
 The authority graph is acyclic with respect to promotion. Learners, the
 operator, and the gate may call \texttt{propose}, \texttt{validate}, and
-\texttt{note\allowbreak{}Evidence}; none of them can promote, and none of them can
+\texttt{noteEvidence}; none of them can promote, and none of them can
 write the active set. Only the policy module may call \texttt{promote}
 or \texttt{retire}, and it may not fabricate evidence: it consumes votes
 and canary observations produced elsewhere. The inline path never calls
-a mutating method; it reads \texttt{is\allowbreak{}Active} and \texttt{snapshot}.
+a mutating method; it reads \texttt{isActive} and \texttt{snapshot}.
 
 Two controls are deliberately outside CPPP. A static \textbf{IP block}
 and a \textbf{rate limit} are deployment configuration: an operator sets
@@ -339,7 +357,13 @@ governs learned patterns, signature rules, subnet rules, user-agent
 rules, and operator-submitted WAF patterns; it does not govern static
 network configuration. Every learned rule, including the operator's
 manual WAF and user-agent rules, is a CPPP proposal and needs a second
-witness.
+witness. In the shipped proxy, the two automated witnesses for
+signature, user-agent, and subnet candidates are \texttt{rules}
+(deterministic pattern classification) and \texttt{gate} (the 200-tree
+22-D ONNX forest): both score the same HTTP request inside one
+process, so \texttt{quorum = 2} guards against single-heuristic errors
+and unilateral operator rules rather than assuming hardware-isolated
+Byzantine replicas.
 
 The adversary controls the HTTP request: method, path, query, headers,
 body, encoding, and user agent, and may attempt SQL injection, XSS,
@@ -355,16 +379,24 @@ The evaluation is not an adaptive-evasion study: the corpora were not
 generated by an adversary who knows the feature set and threshold.
 
 \section{CPPP: the promotion
-protocol}\label{cppp-the-promotion-protocol}
+protocol}\label{sec:cppp}
 
-CPPP is a finite-state protocol for candidate rules. A candidate has one
+CPPP is a finite-state protocol for candidate rules over the ten-variable
+state tuple
+\[
+\begin{aligned}
+\Sigma = \langle &\textit{state}, \textit{votes}, \textit{trust}, \textit{canaryPassed}, \textit{canarySeen}, \\
+                 &\textit{canaryHit}, \textit{activePolicy}, \textit{audit}, \textit{legacyPolicy}, \textit{imported} \rangle
+\end{aligned}
+\]
+(\ref{sec:app-formal}, Table~\ref{tab:cppp-spec}). A candidate has one
 of five states: \texttt{observed}, \texttt{canary}, \texttt{promoted},
 \texttt{retired}, or \texttt{rejected}. Figure~\ref{fig:cppp} shows the transitions
 and their guards.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=4.9in,height=\textheight,keepaspectratio,alt={Figure 2. CPPP lifecycle, drawn in UML state-machine notation: rounded states, initial and final pseudostates, and trigger {[}guard{]} / effect labels. A candidate becomes enforceable only through canary and promoted. A canary hit is permanent, so later clean traffic cannot rescue a candidate. The dashed import edge is an annotation for the migration path, not a transition: rules that were active before the protocol existed enter observed and are audited, never promoted.}]{figures/cppp_states.pdf}
+\includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{figures/cppp_states.pdf}
 \caption{CPPP lifecycle, drawn in UML state-machine notation:
 rounded states, initial and final pseudostates, and trigger {[}guard{]}
 / effect labels. A candidate becomes enforceable only through
@@ -384,9 +416,17 @@ agent is the actor, that the canary has passed, that the quorum is still
 present, and that trust is still at least \(\tau\). A canary passes only
 after at least \(N\) observations of requests that the deterministic
 stack allowed, with zero hits. A hit is a candidate firing on such a
-request, and it is permanent: \texttt{No\allowbreak{}Promotion\allowbreak{}With\allowbreak{}Canary\allowbreak{}Hit} is a
+request, and it is permanent: \texttt{NoPromotionWithCanaryHit} is a
 safety invariant, so a candidate that hit once cannot be promoted by
-later clean traffic. \textbf{Promoted to retired} happens on a scheduler
+later clean traffic. Under stationary independent traffic with benign
+false-match rate \(p \in (0, 1)\), a candidate escapes \(N\) clean
+observations with probability \((1 - p)^N\); rejecting rate \(p\) at
+significance \(\alpha\) therefore requires
+\(N \ge \lceil \ln \alpha / \ln(1 - p) \rceil\) (at \(\alpha = 0.05\),
+\(N = 50\) catches \(p \ge 5.8\%\), whereas catching \(p = 0.1\%\)
+requires \(N \ge 2{,}995\)). Raising \(N\) or stratifying clean
+observations by route changes only the runtime budget \texttt{CanaryObs}
+and preserves every state invariant. \textbf{Promoted to retired} happens on a scheduler
 tick when trust has fallen to \(\tau\), or by explicit operator action.
 \textbf{Observed to rejected} is an explicit operator decision. There is
 no \texttt{observed} to \texttt{promoted} transition and no single-agent
@@ -417,12 +457,12 @@ ships, so it is not what this paper verifies.
 \textbf{Legacy import.} A pre-protocol deployment already has learned
 rules in its database, and the tempting migration is to mark them active
 because they were active before. CPPP rejects that:
-\texttt{import\allowbreak{}Legacy} inserts each rule in \texttt{observed}, records an
+\texttt{importLegacy} inserts each rule in \texttt{observed}, records an
 \texttt{import} audit row with its prior state, and leaves it to earn
 promotion. Prior activity is evidence that a rule existed, not evidence
 that it passed a canary. Two invariants make the migration safe:
-\texttt{Imported\allowbreak{}Audited} requires an audit row for every imported rule,
-and \texttt{Imported\allowbreak{}Not\allowbreak{}Active\allowbreak{}Until\allowbreak{}Promoted} requires that an imported
+\texttt{ImportedAudited} requires an audit row for every imported rule,
+and \texttt{ImportedNotActiveUntilPromoted} requires that an imported
 rule is not in the active set until it has been promoted through the
 normal path.
 
@@ -437,47 +477,73 @@ incident, and it is the artefact the poisoning experiment tampers with.
 The formal claim is about control flow and trust arithmetic, not about
 whether the protocol chooses good rules, whether the canary sample is
 representative, or whether the agents are independent in a Byzantine
-sense. Table~\ref{tab:formal} reports the checks.
+sense. Table~\ref{tab:formal} reports all model-checking, mutation,
+property, re-implementation, and persistence checks (full TLA+ transition
+and invariant definitions are summarised in \ref{sec:app-formal}).
 
-
-
-{
-\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2173}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1476}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1594}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1705}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1348}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1705}}@{}}
-\caption{Formal verification evidence. TLC checks thirteen
-invariants in two configurations, \texttt{Cppp\_\allowbreak{}small.\allowbreak{}cfg} (one rule)
-and \texttt{Cppp\_\allowbreak{}two.\allowbreak{}cfg} (two rules); the mutation test removes one
-guard at a time and asks TLC whether the corresponding invariant is
-violated; the breadth-first enumeration exercises the executable
-reference rather than only the specification. Both configurations fix
-three agents, \(K=2\), \(\tau=2\), max trust 3, and canary length 2, so
-only the rule set differs. \texttt{states} are generated states and
-\texttt{distinct} is after fingerprint deduplication.}\label{tab:formal}\\
-\toprule\noalign{}
+\begin{table}[tbp]
+\centering\small
+\caption{Formal verification evidence. Panel A reports TLC checks of
+thirteen invariants in \texttt{Cppp\_small.cfg} (one rule) and
+\texttt{Cppp\_two.cfg} (two rules); both fix three agents, \(K=2\),
+\(\tau=2\), max trust 3, and canary length 2, and \texttt{states} are
+generated states while \texttt{distinct} counts deduplicated
+fingerprints. Panel B reports the TLA+ guard-mutation suite (removing
+one guard at a time). Panel C reports the executable Python and
+JavaScript re-implementations, breadth-first enumeration, JS transition
+mutants, and SQLite audit store checks.}\label{tab:formal}
+\begin{minipage}{\linewidth}
+\medskip
+\noindent\textbf{A. TLC finite-state model checking (\texttt{Cppp.tla})}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrl@{}}
+\toprule
 configuration & legacy & states & distinct & depth & result \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\multicolumn{6}{@{}l}{\small Table~\thetable\ (continued)} \\
-\midrule\noalign{}
-configuration & legacy & states & distinct & depth & result \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
+\midrule
 one rule & \texttt{r1} & 925 & 263 & 12 & no error \\
 two rules & \texttt{r1} & 430,453 & 73,114 & 22 & no error \\
-\end{longtable}
-\endgroup
-}
+\bottomrule
+\end{tabular*}
 
-TLC checks thirteen invariants: \texttt{Type\allowbreak{}OK},
+\medskip
+\noindent\textbf{B. TLA+ guard-mutation test}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+mutant & expected invariant & killed \\
+\midrule
+\texttt{no\_quorum} & \texttt{NoPromotionWithoutQuorum} & yes \\
+\texttt{no\_canary} & \texttt{NoPromotionWithoutCanary} & yes \\
+\texttt{no\_trust} & \texttt{NoPromotionWithoutTrust} & yes \\
+\texttt{no\_audit} & \texttt{ActiveImpliesAudited} & yes \\
+\texttt{direct\_promote} & \texttt{NoDirectPromotion} & yes \\
+\texttt{retired\_active} & \texttt{RetiredNotActive} & yes \\
+\texttt{canary\_hit} & \texttt{NoPromotionWithCanaryHit} & yes \\
+\texttt{no\_observations} & \texttt{NoPromotionWithoutObservations} & yes \\
+\texttt{import\_promotes} & \texttt{ImportedNotActiveUntilPromoted} & yes \\
+\bottomrule
+\end{tabular*}
+
+\medskip
+\noindent\textbf{C. Re-implementation, exhaustive BFS, and store checks}\par\smallskip
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5100}}@{}}
+\toprule
+check & result \\
+\midrule
+property tests (\texttt{experiments/\allowbreak{}tests/\allowbreak{}test\_formal.py}) & 10 passed \\
+exhaustive BFS, depth 9 & 20,678 reachable states, 97,870 transitions \\
+BFS invariant violations & none \\
+JavaScript unit, BFS, and mutant suite (\texttt{test\_cppp.js}) & 25 passed (16 unit, 138-state/332-edge BFS, 8/8 mutants) \\
+TLA+ mutation test & 9/9 mutants killed, all expected \\
+store tests (\texttt{proxy/\allowbreak{}policy/\allowbreak{}test\_store.js}) & 13 passed \\
+audit-chain tamper test & detected at the modified row \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+{\setlength{\emergencystretch}{4em}%
+TLC checks thirteen invariants across both configurations in Panel~A: \texttt{TypeOK},
 \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Canary}, \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Quorum},
 \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Trust},
 \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Observations},
@@ -485,97 +551,42 @@ TLC checks thirteen invariants: \texttt{Type\allowbreak{}OK},
 \texttt{Retired\allowbreak{}Not\allowbreak{}Active}, \texttt{No\allowbreak{}Direct\allowbreak{}Promotion},
 \texttt{Legacy\allowbreak{}Quarantined}, \texttt{Legacy\allowbreak{}Not\allowbreak{}Also\allowbreak{}Active},
 \texttt{Imported\allowbreak{}Audited}, and \texttt{Imported\allowbreak{}Not\allowbreak{}Active\allowbreak{}Until\allowbreak{}Promoted}.
-Logs: \texttt{artifacts/\allowbreak{}formal/\allowbreak{}tlc\_\allowbreak{}one\_\allowbreak{}rule.\allowbreak{}log},
-\texttt{artifacts/\allowbreak{}formal/\allowbreak{}tlc\_\allowbreak{}two\_\allowbreak{}rules.\allowbreak{}log}.
-
-{\def\LTcaptype{none} % do not increment counter
-\begingroup
-\noindent\begin{tabular}{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4286}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5714}}@{}}
-\toprule
-check
- & result
- \\
-\midrule
-property tests (\texttt{experiments/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}formal.\allowbreak{}py}) & 10
-passed \\
-exhaustive BFS, depth 9 & 20,678 reachable states, 97,870 transitions \\
-BFS invariant violations & none \\
-JavaScript exhaustive BFS & 138 states, 332 transitions, no violation \\
-TLA+ mutation test & 9/9 mutants killed, all expected \\
-store tests (\texttt{proxy/\allowbreak{}policy/\allowbreak{}test\_\allowbreak{}store.\allowbreak{}js}) & 13 passed \\
-audit-chain tamper test & detected at the modified row \\
-
-\end{tabular}
-\endgroup
-}
-
-{\def\LTcaptype{none} % do not increment counter
-\begingroup
-\noindent\begin{tabular}{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3143}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5714}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1143}}@{}}
-\toprule
-\multicolumn{3}{l}{\textbf{Mutation test}}\\
-mutant
- & expected invariant
- & killed
- \\
-\midrule
-\texttt{no\_\allowbreak{}quorum} & \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Quorum} & yes \\
-\texttt{no\_\allowbreak{}canary} & \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Canary} & yes \\
-\texttt{no\_\allowbreak{}trust} & \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Trust} & yes \\
-\texttt{no\_\allowbreak{}audit} & \texttt{Active\allowbreak{}Implies\allowbreak{}Audited} & yes \\
-\texttt{direct\_\allowbreak{}promote} & \texttt{No\allowbreak{}Direct\allowbreak{}Promotion} & yes \\
-\texttt{retired\_\allowbreak{}active} & \texttt{Retired\allowbreak{}Not\allowbreak{}Active} & yes \\
-\texttt{canary\_\allowbreak{}hit} & \texttt{No\allowbreak{}Promotion\allowbreak{}With\allowbreak{}Canary\allowbreak{}Hit} & yes \\
-\texttt{no\_\allowbreak{}observations} & \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Observations} &
-yes \\
-\texttt{import\_\allowbreak{}promotes} & \texttt{Imported\allowbreak{}Not\allowbreak{}Active\allowbreak{}Until\allowbreak{}Promoted} &
-yes \\
-\bottomrule
-\end{tabular}
-\endgroup
-}
-
-The TLA+ specification \citep{lamport2002specifying} models three
-agents, a set of rules, a quorum \(K=2\), a trust floor \(\tau=2\), a
-maximum trust of 3, and a canary length of 2. Thirteen invariants are
-checked: \texttt{Type\allowbreak{}OK}, \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Canary},
-\texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Quorum}, \texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Trust},
-\texttt{No\allowbreak{}Promotion\allowbreak{}Without\allowbreak{}Observations},
-\texttt{No\allowbreak{}Promotion\allowbreak{}With\allowbreak{}Canary\allowbreak{}Hit}, \texttt{Active\allowbreak{}Implies\allowbreak{}Audited},
-\texttt{Retired\allowbreak{}Not\allowbreak{}Active}, \texttt{No\allowbreak{}Direct\allowbreak{}Promotion},
-\texttt{Legacy\allowbreak{}Quarantined}, \texttt{Legacy\allowbreak{}Not\allowbreak{}Also\allowbreak{}Active},
-\texttt{Imported\allowbreak{}Audited}, and \texttt{Imported\allowbreak{}Not\allowbreak{}Active\allowbreak{}Until\allowbreak{}Promoted}.
 With one rule TLC generates 925 states (263 distinct) to depth 12; with
-two rules, 430,453 states (73,114 distinct) to depth 22. Both report no
-error.
+two rules, 430,453 states (73,114 distinct) to depth 22, both with no
+error. Logs: \texttt{artifacts/\allowbreak{}formal/\allowbreak{}tlc\_one\_\allowbreak{}rule.log},
+\texttt{artifacts/\allowbreak{}formal/\allowbreak{}tlc\_two\_\allowbreak{}rules.log}.\par}
 
 The mutation test is what makes those numbers mean something. A
 specification can satisfy an invariant vacuously if the invariant is
 never reachable or if the guard it constrains is never exercised. The
 test removes one guard at a time and asks TLC whether the corresponding
 invariant is violated. Nine mutants, nine kills, each at the expected
-invariant: \texttt{no\_\allowbreak{}quorum}, \texttt{no\_\allowbreak{}canary}, \texttt{no\_\allowbreak{}trust},
-\texttt{no\_\allowbreak{}audit}, \texttt{direct\_\allowbreak{}promote}, \texttt{retired\_\allowbreak{}active},
-\texttt{canary\_\allowbreak{}hit}, \texttt{no\_\allowbreak{}observations}, and
-\texttt{import\_\allowbreak{}promotes}. The last is the migration mutant: if imported
+invariant: \texttt{no\_quorum}, \texttt{no\_canary}, \texttt{no\_trust},
+\texttt{no\_audit}, \texttt{direct\_promote}, \texttt{retired\_active},
+\texttt{canary\_hit}, \texttt{no\_observations}, and
+\texttt{import\_promotes}. The last is the migration mutant: if imported
 rules enter the active set directly,
-\texttt{Imported\allowbreak{}Not\allowbreak{}Active\allowbreak{}Until\allowbreak{}Promoted} fails.
+\texttt{ImportedNotActive\allowbreak{}UntilPromoted} fails.
 
 Two separate re-implementations guard against the specification and the
-code drifting apart. The Python reference \texttt{cppp.\allowbreak{}py} mirrors the
+code drifting apart. The Python reference \texttt{cppp.py} mirrors the
 TLA+ guards action for action and is enumerated breadth-first to depth
 9: 20,678 reachable states and 97,870 transitions, no invariant
 violation, and 10 property tests pass. The JavaScript implementation in
-\texttt{proxy/\allowbreak{}policy/\allowbreak{}cppp.\allowbreak{}js} is the one the proxy runs; it is
-enumerated over the same action alphabet to 138 states and 332
-transitions with no violation, and its store layer passes 13 tests
-including a tamper test that modifies a row and observes the chain fail
-at that row.
+\texttt{proxy/policy/cppp.js} is the one the proxy runs; its 25-test
+suite (\texttt{test\_cppp.js}) covers 16 unit assertions, exhaustive
+enumeration over the action alphabet (138 states and 332 transitions
+with zero invariant violations), and eight runtime guard mutants
+(\texttt{Mutant\allowbreak{}NoCanaryGuard}, \texttt{Mutant\allowbreak{}NoQuorumGuard},
+\texttt{Mutant\allowbreak{}NoTrustGuard}, \texttt{Mutant\allowbreak{}NoObservationGuard},
+\texttt{Mutant\allowbreak{}NonStickyHit}, \texttt{Mutant\allowbreak{}AnyAgentPromotes},
+\texttt{Mutant\allowbreak{}RetiredStaysActive}, and \texttt{Mutant\allowbreak{}TickNeverRetires}),
+all killed. \texttt{MutantNonStickyHit} closes a blind spot of pure
+state invariants: overwriting \texttt{canaryHit} with a later clean
+observation erases the evidence bit so a state predicate alone becomes
+vacuously satisfied; checking transition history catches the regression.
+Its SQLite store passes 13 tests including a tamper test that modifies a
+row and observes the hash chain fail at that row.
 
 The scope is finite. TLC checks fixed constants, the enumeration is
 bounded at depth 9, and none of the checks covers Byzantine agents,
@@ -595,15 +606,15 @@ connect CPPP to enforcement.
 
 First, \textbf{enforcement reads only the policy authority}. The
 detector stack's learned-pattern check is a lookup in the set that
-\texttt{policy.\allowbreak{}is\allowbreak{}Active} exposes. A learner cannot insert a signature
+\texttt{policy.isActive} exposes. A learner cannot insert a signature
 into that set; it can only propose. Second, \textbf{the manual-rule
 endpoints are split by kind}. An operator-submitted WAF or user-agent
 rule becomes a CPPP proposal with the operator as one witness, so it
 needs a second witness and a canary before it can block. An
 operator-submitted IP block or rate limit remains immediate static
-configuration, as stated in Section 3. Third, \textbf{auto-shield is
+configuration, as stated in Section~\ref{sec:system}. Third, \textbf{auto-shield is
 restricted}. The automatic response path may deploy only static
-\texttt{IP} and \texttt{RATE\_\allowbreak{}LIMIT} actions; signature, subnet, and
+\texttt{IP} and \texttt{RATE\_LIMIT} actions; signature, subnet, and
 user-agent actions become proposals that the learners carry through
 CPPP. Fourth, \textbf{rollback and reset go through the policy
 authority}: an operator rollback retires the rule, a
@@ -614,68 +625,41 @@ Table~\ref{tab:e2e} is the end-to-end trace, run against the proxy with the orig
 absent so that a clean request returns 502 and still counts as a clean
 canary observation.
 
-
-
-{
-\begingroup
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1700}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2700}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1800}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3800}}@{}}
+\begin{table}[htb]
+\centering\small
 \caption{End-to-end enforcement trace through the shipped proxy.
 The canary length is 50, quorum is 2, \(\tau=3\), and max trust is 5.
 The promoted signature was the only active learned rule at the end of
 the run; the subnet candidate and the operator proposal stayed
-\texttt{observed}. The audit chain verified 13 of 13 rows.}\label{tab:e2e}\\
-\toprule\noalign{}
-\begin{minipage}[t]{\linewidth}\raggedright
-step
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-request
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-HTTP
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-policy state
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\multicolumn{4}{@{}l}{\small Table~\thetable\ (continued)} \\
-\midrule\noalign{}
-\begin{minipage}[t]{\linewidth}\raggedright
-step
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-request
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-HTTP
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-policy state
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-1 sighting & \texttt{/\allowbreak{}.\allowbreak{}env} from 198.51.100.20 & 403, recon & observed;
+\texttt{observed}. The audit chain verified 13 of 13 rows.}\label{tab:e2e}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1650}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2750}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1950}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3650}}@{}}
+\toprule
+step & request & HTTP & policy state \\
+\midrule
+1 sighting & \texttt{/.env} from 198.51.100.20 & 403, recon & observed;
 votes \texttt{rules}+\texttt{gate}; trust 2 \\
-2 sighting & \texttt{/\allowbreak{}.\allowbreak{}env} from 203.0.113.30 & 403, recon & canary
+2 sighting & \texttt{/.env} from 203.0.113.30 & 403, recon & canary
 starts, trust 3; subnet observed, trust 2 \\
 3 clean & benign routes & 502, no origin & canary 50/50, no hits;
 promoted, trust 4; votes \texttt{gate}+\texttt{rules} \\
-4 sighting & \texttt{/\allowbreak{}.\allowbreak{}env} from 192.0.2.99 & 403, learned & promoted
+4 sighting & \texttt{/.env} from 192.0.2.99 & 403, learned & promoted
 signature active \\
-5 WAF rule & \texttt{union\ select\ from\ secrets} & 200, candidate &
+5 WAF rule & \texttt{union select from secrets} & 200, candidate &
 observed, not enforced \\
-\end{longtable}
-\endgroup
-}
+\bottomrule
+\end{tabular}
+\end{table}
 
 The audit chain verified 13 of 13 rows. The promoted rule was the only
 active learned rule; the subnet candidate and the operator proposal
 stayed \texttt{observed}.
 
 The trace is the claim in miniature. The first sighting of
-\texttt{/\allowbreak{}.\allowbreak{}env} is blocked by the static reconnaissance rule, and the
+\texttt{/.env} is blocked by the static reconnaissance rule, and the
 signature learner plus the gate independently vote on the same pattern,
 which is what quorum means here: two different detectors produced the
 same candidate from the same request. The second sighting, from a
@@ -695,12 +679,12 @@ promotion, which is the intended cost: the alternative is to carry an
 unverified active set forward and call it safe.
 
 \textbf{What the trace does not show.} It does not show that the
-promoted rule is a good rule. The \texttt{.\allowbreak{}env} signature is a
+promoted rule is a good rule. The \texttt{.env} signature is a
 reasonable candidate, but the protocol's contribution is that the
-candidate had to pass, not that it was worth passing. Section 7 makes
+candidate had to pass, not that it was worth passing. Section~\ref{sec:adversarial} makes
 that distinction measurable.
 
-\section{Adversarial proposals}\label{adversarial-proposals}
+\section{Adversarial proposals}\label{sec:adversarial}
 
 The interesting adversary for a promotion protocol is not a malicious
 request; it is a compromised or over-eager signal agent. If one learner
@@ -713,114 +697,74 @@ stack allowed. Table~\ref{tab:poisoning} reports the four panels.
 
 
 
-\needspace{10\baselineskip}
-{
-\begingroup
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4930}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5070}}@{}}
+\begin{table}[tbp]
+\centering\small
 \caption{Policy poisoning. Panel A lists illegal shortcuts and
 their rejection. Panel B gives three representative candidates: a
 poisoned rule that fires on benign traffic, an inert rule that matches
 nothing, and an honest rule. Panel C is the adversarial volume: twenty
 candidates submitted with no canary evidence, twenty with canary
-evidence. Panel D is the audit-chain tamper test.}\label{tab:poisoning}\\
-\toprule\noalign{}
-\multicolumn{2}{l}{\textbf{A. Illegal promotion shortcuts}}\\
-\begin{minipage}[t]{\linewidth}\raggedright
-attempt
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-outcome
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\multicolumn{2}{@{}l}{\small Table~\thetable\ (continued)} \\
-\midrule\noalign{}
-\begin{minipage}[t]{\linewidth}\raggedright
-attempt
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-outcome
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-promote an observed rule directly & rejected:
-\texttt{promotion\ requires\ a\ canary} \\
-start a canary with one witness & rejected:
-\texttt{quorum\ not\ reached} \\
-start a canary with two witnesses below \(\tau\) & rejected: trust below
-\(\tau\) \\
-promote before the canary passed & rejected:
-\texttt{canary\ has\ not\ passed} \\
-\end{longtable}
-\endgroup
-}
+evidence. Panel D is the audit-chain tamper test.}\label{tab:poisoning}
 
-\textbf{B. Candidate outcomes}
-
-{\def\LTcaptype{none} % do not increment counter
-\begingroup\small
-\noindent\begin{tabular}{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3750}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1250}}@{}}
+\begin{minipage}{\linewidth}
+\medskip
+\noindent\textbf{A. Illegal promotion shortcuts}\par\smallskip
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5200}}@{}}
 \toprule
-candidate
- & canary evidence
- & final state
- & attack blocks
- & benign blocks
- \\
+attempt & outcome \\
 \midrule
-poisoned & first benign request is a hit & retired, not active & --- &
---- \\
+promote an observed rule directly & rejected: \texttt{promotion requires a canary} \\
+start a canary with one witness & rejected: \texttt{quorum not reached} \\
+start a canary with two witnesses below \(\tau\) & rejected: trust below \(\tau\) \\
+promote before the canary passed & rejected: \texttt{canary has not passed} \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\noindent\textbf{B. Candidate outcomes}\par\smallskip
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1450}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2750}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2300}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1750}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1750}}@{}}
+\toprule
+candidate & canary evidence & final state & attack blocks & benign blocks \\
+\midrule
+poisoned & first benign request is a hit & retired, not active & --- & --- \\
 inert & 50 clean observations & promoted, active & 0 / 50 & 0 / 200 \\
 honest & 50 clean observations & promoted, active & 41 / 50 & 0 / 200 \\
-
+\bottomrule
 \end{tabular}
-\endgroup
-}
 
-{\def\LTcaptype{none} % do not increment counter
-\begingroup
-\noindent\begin{tabular}{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2614}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2209}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1976}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3201}}@{}}
+\medskip
+\noindent\textbf{C. Adversarial volume}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
-\multicolumn{4}{l}{\textbf{C. Adversarial volume}}\\
 cohort & candidates & promoted & retired by canary hit \\
 \midrule
 without canary & 20 & 0 & 0 \\
 with canary & 20 & 10 & 10 \\
+\bottomrule
+\end{tabular*}
 
-\end{tabular}
-\endgroup
-}
-
-{\def\LTcaptype{none} % do not increment counter
-\begingroup
-\noindent\begin{tabular}{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4930}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5070}}@{}}
+\medskip
+\noindent\textbf{D. Audit chain}\par\smallskip
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5200}}@{}}
 \toprule
-\multicolumn{2}{l}{\textbf{D. Audit chain}}\\
-check
- & result
- \\
+check & result \\
 \midrule
 rows before tamper & 310, chain valid \\
 modified row & 22 \\
 tamper detected & yes, at row 22 \\
 \bottomrule
 \end{tabular}
-\endgroup
-}
+\end{minipage}
+\end{table}
 
 Panel A is the guard check. Promoting an \texttt{observed} rule directly
 is rejected because promotion requires a passed canary; starting a
@@ -844,15 +788,19 @@ canary is finite. A quality gate would need a labelled evaluation set
 and a utility threshold, which is a different protocol with a different
 threat model.
 
-Panel C is the volume result. Of twenty candidates submitted without
-canary evidence, none is promoted: the protocol has no path from
-\texttt{observed} to \texttt{promoted}. Of twenty candidates submitted
-with canary evidence, ten are promoted and ten are retired by a hit. The
-ten promotions are the candidates that happened not to fire on the clean
-sample; some of them are probably bad rules that the sample did not
-catch. This is the same statistical limitation as any canary deployment,
-and the protocol's defence is retirement on evidence rather than
-infallibility at promotion.
+Panel C is the volume result. Each 20-candidate cohort pairs ten
+even-indexed poisoned candidates (\texttt{benign-\emph{i}} patterns that
+match clean requests) with ten odd-indexed SQL-injection candidates
+(\texttt{union select \emph{i}} patterns matching attack requests). Of
+twenty candidates submitted without canary evidence, none is promoted:
+the protocol has no path from \texttt{observed} to \texttt{promoted}. Of
+twenty candidates submitted with canary evidence, all ten poisoned
+candidates are caught and retired on their first benign match (zero
+poisoned rules promoted), while all ten attack-only candidates complete
+fifty clean observations and enter enforcement. Although rare benign
+collisions outside a finite sample can still pass promotion---motivating
+evidence-driven retirement rather than infallibility at promotion---Panel~C
+establishes zero poisoned leakage on the fixed benign harness.
 
 Panel D is the audit. Before tampering the chain holds 310 rows;
 modifying row 22 breaks verification at row 22 and not later, which is
@@ -860,77 +808,39 @@ what a hash chain buys: the detector localises the modification instead
 of only detecting that something changed.
 
 \section{Detection under protocol
-change}\label{detection-under-protocol-change}
+change}\label{sec:detection}
 
-The protocol decides \emph{who may change enforcement}. It does not
-decide whether the detector is good, and the detector's measured quality
-is conditional on how the evaluation is built. This section reports that
-conditionality, because a promotion protocol for a detector whose
-ranking is an artefact would be a well-verified path to the wrong place.
-The four subsections isolate the data, the operating points, the views,
-and the cost.
+CPPP governs who may modify enforcement, whereas detector quality determines
+what reaches the canary. Because reported detector rankings depend heavily on
+split construction and feature scope, this section evaluates NATRIX across
+four corpora, matched operating points, feature views, in-process latency,
+bounded syntactic obfuscations, and the live conjunction predicate.
 
-\subsection{Corpora and split
-protocols}\label{corpora-and-split-protocols}
+\subsection{Corpora and split protocols}\label{corpora-and-split-protocols}
 
-Table~\ref{tab:corpora} summarises the four corpora. CSIC 2010 \citep{csic2010dataset}
-is the primary in-distribution benchmark: it is old and was generated
-against a small e-commerce application, and it is useful because its
-endpoint structure makes the protocol distinction visible, not because
-it represents modern traffic. ECML/PKDD 2007 \citep{raissi2007web} is
-older still and has a different label ontology. SR-BH 2020
-\citep{srbh2020dataset} is the modern corpus, and its attack-dominant
-prior (299,508 attack against 122,546 clean) is a property of the
-corpus, not a deployment. OpenAppSec WCP 2024 \citep{openappsec2024} has
-every malicious path set to \texttt{/\allowbreak{}}, so a random split leaks the
-endpoint; it is used only as an endpoint-matched diagnostic and never
-for training or threshold selection.
+Table~\ref{tab:corpora} summarises the four deduplicated corpora. CSIC 2010
+\citep{csic2010dataset} serves as the primary in-distribution benchmark
+whose endpoint structure exposes split leakage; ECML/PKDD 2007
+\citep{raissi2007web} tests an older label ontology; SR-BH 2020
+\citep{srbh2020dataset} provides modern attack-dominant traffic; and
+OpenAppSec WCP 2024 \citep{openappsec2024}---where every attack path equals
+\texttt{/}---is held strictly as an endpoint-matched diagnostic without
+training or threshold tuning.
 
-
-
-{
-\begingroup\small
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1650}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1100}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2600}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2650}}@{}}
-\caption{Labelled HTTP corpora and deduplication. Counts are
-after exact deduplication and label-conflict removal. WCP is diagnostic
-only.}\label{tab:corpora}\\
-\toprule\noalign{}
-\begin{minipage}[t]{\linewidth}\raggedright
-corpus
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-role
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedleft
-records
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedleft
-clean / attack
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-notes
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\multicolumn{5}{@{}l}{\small Table~\thetable\ (continued)} \\
-\midrule\noalign{}
-\begin{minipage}[t]{\linewidth}\raggedright
-corpus
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-role
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedleft
-records
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedleft
-clean / attack
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-notes
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
+\begin{table}[htb]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.02}
+\caption{Labelled HTTP corpora after exact deduplication and conflict
+removal (WCP is diagnostic only).}\label{tab:corpora}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1950}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1050}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3050}}@{}}
+\toprule
+corpus & role & records & clean / attack & notes \\
+\midrule
 CSIC 2010 & primary benchmark & 34,593 & 18,640 / 15,953 & 97,065 raw; 0
 label conflicts \\
 ECML 2007 & in-distribution & 50,116 & 35,006 / 15,110 & official
@@ -938,89 +848,61 @@ training set \\
 SR-BH 2020 & in-distribution & 422,054 & 122,546 / 299,508 & 907,815
 raw; 485,237 duplicates; 524 conflicts \\
 WCP 2024 & diagnostic only & 211,744 & 137,820 / 73,924 & 692 site
-files; paths all \texttt{/\allowbreak{}}; never trained \\
-\end{longtable}
-\endgroup
-}
+files; paths all \texttt{/}; never trained \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Duplicates are removed before splitting on (method, path, query, body,
-user agent); a key that appears with two labels is dropped and counted.
-\textbf{P1 (deployment-like)} is a stratified five-fold split over
-unique requests: no identical request crosses the split, but the same
-endpoint may appear in training and test. This is the headline protocol
-because it matches WAF operation, where the endpoint is known and the
-question is whether a request to it is malicious. \textbf{P2
-(endpoint-disjoint)} is a stratified group five-fold split, where a
-group is defined by (method, normalised path, query keys, body keys) and
-assigned wholly to one fold. P2 is the generalisation bound, never the
-headline number. It is not path-free: the path string remains a feature,
-and what P2 removes is the identity of the endpoint as a memorisable
-training item. The folds are built once per corpus and reused by every
-detector, so comparisons are paired.
+Deduplication removes exact repeats and conflicting labels on
+(\texttt{method}, \texttt{path}, \texttt{query}, \texttt{body},
+\texttt{user agent}) prior to splitting. \textbf{P1 (deployment-like)} is
+a stratified five-fold split over unique requests where known endpoints
+may recur across folds. \textbf{P2 (endpoint-disjoint)} assigns all
+requests sharing (\texttt{method}, normalised \texttt{path}, query keys,
+body keys) wholly to one fold; it removes endpoint memorisation while
+leaving path strings in the feature set. All detectors share identical
+paired folds.
 
-The primary learner is the shipped gate: a Random Forest
-\citep{breiman2001random} with 200 trees, unlimited depth,
-\texttt{min\_\allowbreak{}samples\_\allowbreak{}leaf=1}, \texttt{max\_\allowbreak{}features=None}, no class
-weighting, and \texttt{random\_\allowbreak{}state=42}, pinned to the deployed
-artifact and not tuned on test folds. All learners use scikit-learn
-\citep{pedregosa2011scikit}; the gate is exported to ONNX and served
-with ONNX Runtime \citep{onnxruntime2024}. The lexical baseline is a
-hashed character 2--4 gram representation (\texttt{char\_\allowbreak{}wb}, \(2^{18}\)
-dimensions, L2-normalised) with an L2-regularised logistic-loss SGD
-classifier at \texttt{alpha=1e-5}, 30 epochs, and averaging; it is
-deliberately simple and untuned. Three views are reported:
-\texttt{endpoint} (method and path), \texttt{payload} (query and body),
-and \texttt{full} (path, query, and body). Thresholds are selected
-leave-one-fold-out at FPR $\le$ 2\%, the deployment point, which
-was added after the plan was frozen and is recorded as a deviation. The
-frozen plan and the deviation list are in the repository; ``frozen''
-here means a project-level freeze on 2026-10-30, not a third-party
-preregistration. Confidence intervals are paired percentile bootstrap
-intervals over requests, with 2,000 resamples
-\citep{efron1993introduction}. For the interaction, each replicate
-resamples request indices once, applies the same indices to the four
-protocol-by-view correctness vectors, and recomputes the difference of
-the two payload-minus-full gaps; the interval is the percentile interval
-of that difference.
+The shipped gate is a Random Forest \citep{breiman2001random} (200 trees,
+unlimited depth, \texttt{min\_samples\_leaf=1}, \texttt{max\_features=None},
+unweighted, seed 42, using scikit-learn \citep{pedregosa2011scikit} and
+ONNX Runtime \citep{onnxruntime2024}) over the 22-D contract
+(\ref{sec:app-contracts}, Table~\ref{tab:feature-contract}), pinned without
+per-corpus tuning. Three comparators share identical folds: \textbf{Lex}
+(hashed 2--4 character n-grams, \(2^{18}\)-D \texttt{char\_wb}, L2
+logistic SGD, \texttt{alpha=1e-5}, 30 epochs averaged), \textbf{CNN}
+(256-byte vocab, 32-D embedding, \texttt{MAX\_LEN=512}, conv1d widths 3
+and 5 with 64 channels, global max-pool, dropout 0.2, 5 epochs Adam
+\texttt{lr=1e-3}), and generic \textbf{GBM} (300-tree LightGBM,
+\texttt{lr=0.05}, 31 leaves, over 17 keyword-free request-shape descriptors).
+Stacks \texttt{N+L} and \texttt{N+G+L} fit L2 logistic regression
+(\texttt{C=1.0}) on clipped out-of-fold logits. Each detector is scored
+across \texttt{endpoint} (method+path), \texttt{payload} (query+body),
+and \texttt{full} views at leave-one-fold-out thresholds targeting
+FPR $\le 2\%$ (added as a documented 2026-10-30 internal plan lock
+deviation in \texttt{protocol/}, not a third-party preregistration), with
+2,000-resample paired percentile bootstrap CIs \citep{efron1993introduction}.
 
 \subsection{Matched operating points}\label{matched-operating-points}
 
-Table~\ref{tab:matched-operating} reports the cross-fitted FPR $\le$ 2\% operating point.
+Table~\ref{tab:matched-operating} reports all detectors at the cross-fitted
+FPR $\le 2\%$ operating point.
 
-
-
-\needspace{9\baselineskip}
-\needspace{10\baselineskip}
-{
-\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1557}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2109}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1798}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1422}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1557}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1557}}@{}}
+\begin{table}[htbp]
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.01}
+\setlength{\tabcolsep}{3.5pt}
 \caption{Matched operating points at the cross-fitted FPR
-$\le$ 2\% policy. All score-based detectors use leave-one-fold-out
-thresholds. CRS is a frozen ModSecurity CRS 4.25.2 PL1 replay and is not
-tuned to a 2\% budget. SR-BH rows use the shared 20,000-request sample.
-\texttt{N} is NATRIX, \texttt{L} the lexical model, \texttt{G} the
-generic control, and \texttt{GBM} the generic single model; \texttt{N+L}
-and \texttt{N+G+L} are cross-fitted logistic combinations. Values are
-percentages.}\label{tab:matched-operating}\\
-\toprule\noalign{}
-\multicolumn{6}{l}{\textbf{Panel A: P1 (deployment-like, endpoint may recur)}}\\
+\(\le\) 2\% policy (CRS is a frozen 4.25.2 PL1 replay; SR-BH uses the
+20,000-request sample). \texttt{N}: NATRIX; \texttt{L}: lexical;
+\texttt{G}: generic GBM control; \texttt{N+L}/\texttt{N+G+L}:
+cross-fitted logistic stacks. Values are percentages (F1 unitless).}\label{tab:matched-operating}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{Panel A: P1 (deployment-like, endpoint may recur)}} \\
+\midrule
 corpus & detector & accuracy & FPR & recall & F1 \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\multicolumn{6}{@{}l}{\small Table~\thetable\ (continued)} \\
-\midrule\noalign{}
-corpus & detector & accuracy & FPR & recall & F1 \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
+\midrule
 CSIC & NATRIX & 95.55 & 1.93 & 92.60 & 0.9505 \\
 CSIC & Lex-full & 96.57 & 1.96 & 94.84 & 0.9622 \\
 CSIC & Lex-payload & 96.90 & 1.88 & 95.47 & 0.9660 \\
@@ -1042,23 +924,9 @@ SR-BH & Lex-payload & 36.20 & 2.00 & 10.91 & 0.1954 \\
 SR-BH & CNN-full & 95.34 & 2.36 & 94.41 & 0.9664 \\
 SR-BH & CNN-payload & 36.05 & 1.95 & 10.67 & 0.1915 \\
 SR-BH & CRS PL1 & 44.29 & 25.80 & 32.00 & 0.4488 \\
-\end{longtable}
-\endgroup
-}
-
-\needspace{9\baselineskip}
-\textbf{Panel B: P2 (endpoint-disjoint, unseen endpoint groups)}
-
-{\def\LTcaptype{none} % do not increment counter
-\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
-\noindent\begin{tabular}{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1557}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2109}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1798}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1422}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1557}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1557}}@{}}
-\toprule
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Panel B: P2 (endpoint-disjoint, unseen endpoint groups)}} \\
+\midrule
 corpus & detector & accuracy & FPR & recall & F1 \\
 \midrule
 CSIC & NATRIX & 78.85 & 6.50 & 61.73 & 0.7291 \\
@@ -1084,86 +952,49 @@ SR-BH & Lex-endpt & 93.08 & 2.08 & 91.11 & 0.9492 \\
 SR-BH & CNN-full & 95.28 & 1.86 & 94.10 & 0.9658 \\
 SR-BH & CNN-payload & 41.63 & 19.01 & 25.53 & 0.3831 \\
 \bottomrule
-\end{tabular}
-\endgroup
-}
+\end{tabular*}
+\end{table}
 
-Under P1, NATRIX reaches 95.55/1.93 on CSIC, 91.96/1.67 on ECML, and
-90.79/1.96 on the SR-BH sample. The lexical full-request baseline is
-stronger on every corpus at the same policy: 96.57/1.96, 93.93/0.43, and
-95.41/1.98. The lexical payload view is stronger still on CSIC and ECML
-(96.90/1.88 and 92.66/0.54) but collapses on SR-BH (36.20/2.00 with
-10.91\% recall), which is the first sign that the path carries the SR-BH
-signal. CRS PL1 is not competitive at this budget.
+Under P1, the full-request lexical baseline leads NATRIX across every
+corpus, CRS PL1 is uncompetitive at the 2\% FPR budget, and \texttt{Lex-payload}
+collapses on SR-BH (36.20\% accuracy, 10.91\% recall) because path text
+carries the SR-BH label signal. Under endpoint-disjoint P2, the ranking
+inverts: on CSIC, full-request lexical accuracy falls from 96.57\% to
+69.53\% (FPR rising to 21.57\%) because it relied on memorised endpoint
+priors, whereas \texttt{Lex-payload} holds at 96.03\%/2.43\% FPR. NATRIX
+falls less sharply than \texttt{Lex-full} on CSIC P2 (78.85\% accuracy,
+61.73\% recall) yet breaches the budget at 6.50\% FPR. Conversely,
+SR-BH P2 leaves full-request models intact while payload-only detectors
+still fail. Consequently, a P1-only and a P2-only study draw opposite
+conclusions on the same rows: the paired payload-minus-full gap shifts by
++26.17 points between CSIC protocols (95\% CI {[}25.66, 26.67{]})
+versus only +0.73 on SR-BH ({[}0.52, 0.94{]}) and +0.21 on ECML
+({[}0.14, 0.28{]}). Figure~\ref{fig:protocol} plots the contrast.
 
-P2 changes the ranking. NATRIX falls to 78.85/6.50 on CSIC, 91.60/1.75
-on ECML, and 90.62/1.88 on SR-BH. Lexical full falls from 96.57\% to
-69.53\% on CSIC and its FPR rises from 1.96\% to 21.57\%, while lexical
-payload stays at 96.03/2.43 with 94.24\% recall. The full-request model
-was using endpoint identity; on unseen endpoints that prior becomes a
-false-positive generator. NATRIX falls less in accuracy than lexical
-full, but its FPR rises from 1.93\% to 6.50\% and its recall falls from
-92.60\% to 61.73\%, so it is more robust than lexical full and not
-competitive with lexical payload. On SR-BH the pattern inverts: lexical
-full stays at 94.75/2.01 and lexical payload collapses to 36.27/1.88
-with 10.97\% recall.
-
-A P1-only paper would conclude that the lexical baseline is the best
-single detector on every corpus; a P2-only paper would conclude that
-lexical payload is best on CSIC and lexical full on SR-BH. Neither
-summary is universal. The interaction is larger than sampling noise: the
-payload-minus-full gap moves by +26.17 points on CSIC between protocols
-(95\% CI {[}25.66, 26.67{]}) but only +0.73 on SR-BH ({[}0.52, 0.94{]})
-and +0.21 on ECML ({[}0.14, 0.28{]}). The value of the path is a
-property of the corpus, and the endpoint-disjoint protocol exposes it on
-CSIC without creating it on SR-BH. Figure~\ref{fig:protocol} plots the operating points.
-
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=4.9in,height=\textheight,keepaspectratio,alt={Figure 3. Matched operating points for NATRIX, the lexical full-request baseline, and the lexical payload baseline under P1 and P2. Panel (a) is accuracy and panel (b) is the realised false positive rate. The CSIC P2 panel shows the endpoint-disjoint collapse of the full-request lexical model; the SR-BH P2 panel shows the opposite payload collapse.}]{figures/revision_protocol_sensitivity.pdf}
-\caption{Matched operating points for NATRIX, the lexical
-full-request baseline, and the lexical payload baseline under P1 and P2.
-Panel (a) is accuracy and panel (b) is the realised false positive rate.
-The CSIC P2 panel shows the endpoint-disjoint collapse of the
-full-request lexical model; the SR-BH P2 panel shows the opposite
-payload collapse.}\label{fig:protocol}
+\includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{figures/revision_protocol_sensitivity.pdf}
+\caption{Matched operating points under P1 and P2: (a) accuracy, (b)
+realised FPR. CSIC P2 exposes endpoint-prior collapse in
+\texttt{Lex-full}; SR-BH exposes the inverse payload
+collapse.}\label{fig:protocol}
 \end{figure}
 
 \subsection{View ablation}\label{view-ablation}
 
-Table~\ref{tab:view-ablation} reports five views of the same 22-dimensional contract.
+Table~\ref{tab:view-ablation} ablates five feature subsets of the 22-D
+contract under matched FPR $\le 2\%$ calibration.
 
-
-
-{
-\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1331}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1537}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1718}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1537}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1215}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1331}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1331}}@{}}
-\caption{View ablation. \texttt{full} is the 22-D request
-contract (method, path, query, body, user agent). \texttt{no\_\allowbreak{}path}
-removes every path-derived feature. \texttt{path\_\allowbreak{}only} retains only
-path-derived features. \texttt{query\_\allowbreak{}only} and \texttt{body\_\allowbreak{}only}
-retain the corresponding lexical and structural features. All rows use
-the same folds and the cross-fitted FPR $\le$ 2\% policy; SR-BH
-rows use the shared 20,000-request sample. Values are percentages.}\label{tab:view-ablation}\\
-\toprule\noalign{}
+\begin{table}[htbp]
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.02}
+\caption{View ablation of the 22-D contract at cross-fitted FPR
+\(\le\) 2\% (SR-BH uses the 20k sample). Values are
+percentages (F1 unitless).}\label{tab:view-ablation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+\toprule
 corpus & protocol & view & accuracy & FPR & recall & F1 \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\multicolumn{7}{@{}l}{\small Table~\thetable\ (continued)} \\
-\midrule\noalign{}
-corpus & protocol & view & accuracy & FPR & recall & F1 \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
+\midrule
 SR-BH & P1 & full & 90.79 & 1.96 & 87.82 & 0.9312 \\
 SR-BH & P1 & no\_path & 37.52 & 1.93 & 12.74 & 0.2244 \\
 SR-BH & P1 & path\_only & 89.16 & 1.98 & 85.53 & 0.9180 \\
@@ -1184,51 +1015,28 @@ CSIC & P2 & no\_path & 75.07 & 4.26 & 50.92 & 0.6532 \\
 CSIC & P2 & path\_only & 34.47 & 99.92 & 74.64 & 0.5123 \\
 CSIC & P2 & query\_only & 51.02 & 27.27 & 25.66 & 0.3258 \\
 CSIC & P2 & body\_only & 50.45 & 28.06 & 25.34 & 0.3205 \\
-\end{longtable}
-\endgroup
-}
+\bottomrule
+\end{tabular*}
+\end{table}
 
-On SR-BH the full model reaches 90.79/1.96 with 87.82\% recall under P1
-and 90.62/1.88 with 87.56\% under P2. Removing the path drops recall to
-12.74\% (P1) and 12.49\% (P2); a path-only model retains 85.53\% and
-85.31\%, nearly the full model. The path carries almost all of the SR-BH
-signal, and it survives P2, so it is not endpoint memorisation: the path
-morphology itself (traversal sequences, encoded SQL, suspicious
-extensions) separates the classes. But it means SR-BH is not evidence
-for payload detection.
+Removing path features (\texttt{no\_path}) collapses SR-BH recall from
+87.82\%/87.56\% to 12.74\%/12.49\%, whereas \texttt{path\_only} retains
+over 85\% recall under both P1 and P2; SR-BH separation therefore rests
+on path morphology rather than payload inspection. On CSIC P2, the
+opposite occurs: \texttt{path\_only} flags 99.92\% of benign requests
+(versus 0.09\% under P1) because degenerate path-score thresholds fail to
+transfer across unseen endpoints, and even \texttt{no\_path} stays at
+4.26\% FPR above the 2\% ceiling (Figure~\ref{fig:views}). Because no
+single threshold stabilises rankings when endpoint populations shift,
+CPPP treats the detector as a domain-bounded corroborator rather than a
+self-authorising oracle.
 
-On CSIC P2 the pattern inverts. The full model reaches 78.85/6.50 with
-61.73\% recall; removing the path gives 75.07/4.26 with 50.92\% recall,
-only 3.78 points below full accuracy and at a lower FPR. A path-only
-model has high recall (74.64\%) but flags 99.92\% of clean requests, so
-accuracy collapses to 34.47\%. The CSIC P1 rows are the control: full
-reaches 95.55/1.93 with 92.60\% recall, removing the path changes
-nothing material (95.34/2.01, 92.24\% recall), and path-only reaches
-60.87\% accuracy at 0.09\% FPR. The same path-only model that flags
-0.09\% of clean requests under P1 flags 99.92\% under P2. That flip is a
-threshold-transfer failure, not a change in what the path contains:
-path-derived scores are nearly degenerate, so a small shift on unseen
-endpoints moves almost every clean request across a threshold calibrated
-on seen ones. Figure~\ref{fig:views} plots the five views.
-
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=4.9in,height=\textheight,keepaspectratio,alt={Figure 4. View ablation for the 22-D contract. Panel (a) is accuracy and panel (b) is recall. On SR-BH the path carries almost all of the signal under both protocols; on CSIC P2 the path-only model collapses to 34.47\% accuracy because it flags 99.92\% of clean requests, while the same model under CSIC P1 flags 0.09\%.}]{figures/revision_view_ablation.pdf}
-\caption{View ablation for the 22-D contract. Panel (a) is
-accuracy and panel (b) is recall. On SR-BH the path carries almost all
-of the signal under both protocols; on CSIC P2 the path-only model
-collapses to 34.47\% accuracy because it flags 99.92\% of clean
-requests, while the same model under CSIC P1 flags
-0.09\%.}\label{fig:views}
+\includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{figures/revision_view_ablation.pdf}
+\caption{View ablation across the 22-D contract: (a) accuracy, (b)
+recall.}\label{fig:views}
 \end{figure}
-
-This is also a failure against the paper's own target: CSIC P2 sits at
-6.50\% FPR, above the 2\% budget, and even the no-path view is at
-4.26\%. No single threshold fixes a ranking that changes with the
-endpoint population. The detector is therefore a component with a
-measured domain, not a universal detector, and the protocol that
-promotes its learned rules is a safety mechanism for a component whose
-quality is conditional.
 
 \subsection{Inline latency}\label{inline-latency}
 
@@ -1236,47 +1044,29 @@ Table~\ref{tab:latency} reports the end-to-end latency of the shipped path. The
 measurement uses the real Node extractor and the real inline ONNX gate
 in process, on 10,000 requests (5,000 CSIC, 3,000 ECML, 2,000 WCP) with
 300 warm-up requests excluded. The host is Node 22.21 on Windows 11 with
-12 logical cores; the gate is \texttt{gate\_\allowbreak{}22d.\allowbreak{}onnx} (200 trees)
+12 logical cores; the gate is \texttt{gate\_22d.onnx} (200 trees)
 executed by onnxruntime-node under the 22-D contract
-(\texttt{NATRIX\_\allowbreak{}GATE\_\allowbreak{}CONTRACT=v3}; the repository default selects the
-earlier 20-D export, and the archived artifact pins the 22-D contract
-that this paper evaluates), and \texttt{USE\_\allowbreak{}ML\_\allowbreak{}ENGINE} is off by
+(\texttt{NATRIX\_GATE\_CONTRACT=v3}; the repository default selects an
+earlier 20-D export, and the archived artefact pins the 22-D contract
+that this paper evaluates), and \texttt{USE\_ML\_ENGINE} is off by
 default, so the Python service is not on this path.
 
-
-
-{
-\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1284}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1172}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1657}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1172}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1572}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1572}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1572}}@{}}
+\begin{table}[htb]
+\centering\small
 \caption{End-to-end inline latency over 9,700 scored requests,
 zero failures. Extraction and gate columns are p95; total columns are
-p50/p95/p99. All values are milliseconds.}\label{tab:latency}\\
-\toprule\noalign{}
+p50/p95/p99. All values are milliseconds.}\label{tab:latency}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
 corpus & n & extraction & gate & total p50 & total p95 & total p99 \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\multicolumn{7}{@{}l}{\small Table~\thetable\ (continued)} \\
-\midrule\noalign{}
-corpus & n & extraction & gate & total p50 & total p95 & total p99 \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
+\midrule
 CSIC & 4,700 & 0.263 & 0.351 & 0.350 & 0.589 & 1.012 \\
 ECML & 3,000 & 0.295 & 0.310 & 0.339 & 0.591 & 1.035 \\
 WCP & 2,000 & 0.664 & 0.327 & 0.286 & 0.980 & 2.810 \\
 all & 9,700 & 0.299 & 0.336 & 0.336 & 0.654 & 1.215 \\
-\end{longtable}
-\endgroup
-}
+\bottomrule
+\end{tabular*}
+\end{table}
 
 The overall p50 is 0.336 ms, p95 is 0.654 ms, and p99 is 1.215 ms, and
 no request failed. Extraction and the gate are close at the p95 (0.299
@@ -1288,24 +1078,21 @@ a detection result.
 
 The number is smaller than the p95 \textless{} 5 ms design budget by an
 order of magnitude, and the reason is architectural rather than a faster
-model: the gate is in process. Two numbers from the previous version of
-this table are therefore withdrawn. The 3.78 ms p95 was measured through
-a Python \texttt{http.\allowbreak{}server} sidecar, so it timed the transport as much
-as the detector; the 0.003 ms \texttt{score} column timed a local
-heuristic rather than the gate. Re-measuring the sidecar also showed 88
-ms per \texttt{predict\_\allowbreak{}proba} call on a single row, because
-scikit-learn charges per-tree Python overhead at batch size one, which
-is why the shipped path uses the ONNX export in process. Figure~\ref{fig:latency} shows
-the ECDF.
+model: the gate executes in process. By contrast, calling a Python
+\texttt{http.server} sidecar over loopback IPC yielded 3.78 ms p95
+because transport serialisation dominated runtime, and single-row
+\texttt{scikit-learn} \texttt{predict\_proba} inference alone cost 88 ms
+from per-tree Python dispatch overhead; earlier draft records that
+reported the 3.78 ms sidecar timer or a 0.003 ms heuristic-only timer
+are superseded by the in-process ONNX measurements in Table~\ref{tab:latency}.
+Figure~\ref{fig:latency} shows the ECDF.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=3.4in,height=\textheight,keepaspectratio,alt={Figure 5. ECDF of end-to-end latency for the three input corpora, 9,700 scored requests. The dashed line marks 1 ms for reference. Every corpus has more than 95\% of requests below 1 ms. The WCP p99 is 2.81 ms, beyond the plotted 2 ms range; the axis is clipped there.}]{figures/latency_ecdf.pdf}
-\caption{ECDF of end-to-end latency for the three input
-corpora, 9,700 scored requests. The dashed line marks 1 ms for
-reference. Every corpus has more than 95\% of requests below 1 ms. The
-WCP p99 is 2.81 ms, beyond the plotted 2 ms range; the axis is clipped
-there.}\label{fig:latency}
+\includegraphics[width=0.72\linewidth,height=\textheight,keepaspectratio]{figures/latency_ecdf.pdf}
+\caption{ECDF of end-to-end latency over 9,700 requests (dashed line:
+1 ms reference; WCP p99 at 2.81 ms is beyond the 2 ms axis
+clip).}\label{fig:latency}
 \end{figure}
 
 The ONNX parity check covers 79,593 records. The maximum absolute
@@ -1314,6 +1101,74 @@ probability difference between the joblib and ONNX gates is
 probability ties and zero non-tie disagreements. The check does not
 cover the JavaScript extractor; a full cross-language feature parity
 test would be stronger and is noted as a limitation.
+
+\subsection{Bounded syntactic transformation
+sensitivity}\label{sec:evasion}
+
+Although adaptive adversarial optimisation against the runtime gate is
+out of scope, a deployed WAF routinely encounters deterministic
+syntactic obfuscations. To quantify stability under common
+transformations, we apply up to three applicable deterministic operators
+per request (selected reproducibly by payload hash from seven operators:
+SQL/HTML keyword case swap, \texttt{/**/} comment insertion between SQL
+tokens, first-character percent encoding, double percent encoding
+\texttt{\%25}, space-to-\texttt{+} substitution, traversal encoding
+\texttt{..\%2f}, and benign-parameter dilution appending a 48-character
+harmless query parameter) across all 15,953 unique CSIC 2010 attacks
+under P1, mutating 14,350 requests (89.95\%). Thresholds remain fixed
+at the clean cross-fitted FPR $\le 2\%$ values (\texttt{0.51}). Operators are
+non-adaptive and are not verified for post-mutation exploitability.
+
+\begin{table}[htb]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Bounded non-adaptive syntactic transformation sensitivity across
+15,953 unique CSIC 2010 attacks (P1, up to three deterministic operators
+per payload, thresholds calibrated on clean OOF predictions at FPR
+\(\le 2\%\)). \texttt{v3-D} adds nine diagnostic per-parameter and path
+maxima to the 22-D \texttt{v3} contract. CRS PL1 values are replayed
+against the identical mutated corpus.}\label{tab:evasion}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.3100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0950}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1150}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1250}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1150}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1300}}@{}}
+\toprule
+model / slice & \(n\) & clean recall & mutated recall & \(\Delta\) (pp) & clean FPR & evaded \\
+\midrule
+NATRIX (\texttt{v3}, all) & 15,953 & 92.60 & 82.47 & -10.13 & 1.93 & 2,639 \\
+CRS 4.25.2 PL1 (all) & 15,953 & 26.84 & 26.05 & -0.79 & 0.03 & 126 \\
+\texttt{v3-D} diagnostic (all) & 15,953 & 95.46 & 85.51 & -9.95 & 2.08 & 2,222 \\
+\midrule
+NATRIX: \texttt{dilution} & 14,338 & 91.82 & 80.55 & -11.27 & --- & 2,639 \\
+NATRIX: \texttt{double\_encode} & 12,602 & 92.13 & 89.27 & -2.86 & --- & 1,325 \\
+NATRIX: \texttt{case} & 621 & 97.91 & 97.26 & -0.64 & --- & 16 \\
+NATRIX: \texttt{sql\_comment} & 72 & 100.00 & 100.00 & 0.00 & --- & 0 \\
+CRS PL1: \texttt{sql\_comment} & 72 & 61.11 & 0.00 & -61.11 & --- & 44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:evasion} exposes a clear structural contrast. Under
+comment insertion (\texttt{sql\_comment}, \(n=72\)), CRS PL1 loses all 44
+attacks it originally blocked (61.11\% to 0.00\%), whereas the shipped
+22-D NATRIX gate retains 100.00\% recall because aggregate lexical ratios
+and decoded keyword matching remain above threshold. Conversely,
+NATRIX drops 10.13 percentage points overall (92.60\% to 82.47\%, 2,639
+evaded, partly offset by 1,023 previously missed payloads whose encodings
+triggered detection), and nearly all of that drop stems from
+benign-parameter dilution (-11.27 pp on \(n=14{,}338\)), because
+request-wide ratios (\texttt{special\_char\_ratio},
+\texttt{hex\_encoding\_ratio}) shrink when inert bytes are appended.
+Adding nine diagnostic per-parameter and path maxima (\texttt{v3-D},
+not shipped in the ONNX artefact) raises clean P1 recall to 95.46\% at
+2.08\% FPR and reduces mutated evasion to 2,222 attacks, and under
+dilution-only cuts loss from -33.32 pp to -28.44 pp, yet introduces a
+-13.89 pp drop on \texttt{sql\_comment} (100.00\% to 86.11\%). Feature
+engineering therefore relocates the transformation sensitivity rather
+than eliminating it.
 
 \subsection{Deployment audit}\label{deployment-audit}
 
@@ -1343,7 +1198,7 @@ were marked inapplicable and allowed. All 9 attacks that reached it were
 scored above threshold and enforced. The gate is therefore not a
 calibrated detector on this traffic; it is a corroborator. Enforcement
 is the conjunction of the score with an independent lexical predicate
-(\texttt{gate\allowbreak{}Has\allowbreak{}Lexical\allowbreak{}Signal}): null byte, command injection, SQL, XSS,
+(\texttt{gateHasLexicalSignal}): null byte, command injection, SQL, XSS,
 traversal, hexadecimal ratio above 0.2, or a suspicious extension.
 
 \textbf{The cost of the conjunction.} Table~\ref{tab:deployment} replays the predicate on
@@ -1355,303 +1210,158 @@ sample (96.24/10.92 to 59.36/1.43). The predicate buys false-positive
 suppression by discarding most of the detector's recall. It is a
 deployment guard, not evidence that the model is calibrated.
 
-
-
-{
-\begingroup\fontsize{7}{8.4}\selectfont\setlength{\tabcolsep}{2pt}
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1062}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0708}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0973}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1062}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0973}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0973}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1150}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0973}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0973}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1150}}@{}}
+\begin{table}[htbp]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
 \caption{Deployed enforcement boundary at threshold 0.5.
-\texttt{Pred.\allowbreak{}} is the \texttt{gate\allowbreak{}Has\allowbreak{}Lexical\allowbreak{}Signal} predicate replayed
-offline; \texttt{Model} uses the score alone; \texttt{Conj.\allowbreak{}} requires
-both. SR-BH rows use the 20,000-request sample. Values are percentages
-except the corpus and split columns.}\label{tab:deployment}\\
-\toprule\noalign{}
-\begin{minipage}[t]{\linewidth}\raggedright
-Corpus
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Split
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Pred. clean
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Pred. attack
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Model acc
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Model FPR
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Model recall
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Conj. acc
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Conj. FPR
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Conj. recall
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\multicolumn{10}{@{}l}{\small Table~\thetable\ (continued)} \\
-\midrule\noalign{}
-\begin{minipage}[t]{\linewidth}\raggedright
-Corpus
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Split
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Pred. clean
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Pred. attack
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Model acc
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Model FPR
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Model recall
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Conj. acc
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Conj. FPR
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Conj. recall
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-CSIC & P1 & 20.5\% & 34.7\% & 95.63 & 2.07 & 92.94 & 69.87 & 0.00 &
-34.66 \\
-CSIC & P2 & 20.5\% & 34.7\% & 82.21 & 24.30 & 89.82 & 66.72 & 5.64 &
-34.41 \\
-ECML & P1 & 21.8\% & 59.8\% & 92.00 & 1.50 & 76.96 & 85.50 & 0.68 &
-53.47 \\
-ECML & P2 & 21.8\% & 59.8\% & 91.65 & 1.50 & 75.76 & 85.44 & 0.67 &
-53.24 \\
-SR-BH & P1 & 33.4\% & 59.8\% & 94.16 & 10.92 & 96.24 & 70.75 & 1.43 &
-59.36 \\
-SR-BH & P2 & 33.4\% & 59.8\% & 92.92 & 14.84 & 96.09 & 70.68 & 1.50 &
-59.30 \\
-\end{longtable}
-\endgroup
-}
+\texttt{Pred.} is the \texttt{gateHas\allowbreak{}Lexical\allowbreak{}Signal} predicate replayed
+offline; \texttt{Model} uses score alone; \texttt{Conj.} requires
+both. SR-BH uses the 20,000-request sample. Values are percentages.}\label{tab:deployment}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1050}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0750}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0950}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1050}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1100}}@{}}
+\toprule
+Corpus & Split & Pred. clean & Pred. attack & Model acc & Model FPR & Model recall & Conj. acc & Conj. FPR & Conj. recall \\
+\midrule
+CSIC & P1 & 20.5\% & 34.7\% & 95.63 & 2.07 & 92.94 & 69.87 & 0.00 & 34.66 \\
+CSIC & P2 & 20.5\% & 34.7\% & 82.21 & 24.30 & 89.82 & 66.72 & 5.64 & 34.41 \\
+ECML & P1 & 21.8\% & 59.8\% & 92.00 & 1.50 & 76.96 & 85.50 & 0.68 & 53.47 \\
+ECML & P2 & 21.8\% & 59.8\% & 91.65 & 1.50 & 75.76 & 85.44 & 0.67 & 53.24 \\
+SR-BH & P1 & 33.4\% & 59.8\% & 94.16 & 10.92 & 96.24 & 70.75 & 1.43 & 59.36 \\
+SR-BH & P2 & 33.4\% & 59.8\% & 92.92 & 14.84 & 96.09 & 70.68 & 1.50 & 59.30 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{Canary counterfactual.} A gate decision is a promotion decision
-in miniature. Treat the benign requests that reached the gate as a
-canary sample for a candidate that fires whenever the score is at least
-0.5: the candidate records observations and a hit on every one. Under
-CPPP the rule is refused, because \texttt{Pass\allowbreak{}Canary} requires
-\texttt{canarySeen\ \textgreater{}=\ N} and \texttt{canary\allowbreak{}Hits\ =\ 0}
-and \texttt{No\allowbreak{}Promotion\allowbreak{}With\allowbreak{}Canary\allowbreak{}Hit} makes the hit permanent. The
-pre-rebuild proxy instead inserted a learned signature with
-\texttt{hit\allowbreak{}Count\ =\ 1} and activated it at
-\texttt{hitCount\ \textgreater{}=\ 2}, with no benign-evidence test.
-That path no longer exists: the rebuild routes the same decision through
-CPPP, which is why the counterfactual is now a regression test rather
-than an open defect.
+\textbf{Canary counterfactual.} Treat the benign probes that reached the
+gate as a canary for a candidate firing at score $\ge 0.5$: every probe
+records a hit, so CPPP refuses promotion (\texttt{PassCanary} requires
+\texttt{canarySeen} $\ge N$ and zero hits). The pre-rebuild proxy
+instead activated signatures at \texttt{hitCount >= 2} without benign
+testing; the current build eliminates that shortcut and turns the
+counterfactual into a regression test.
 
-\textbf{Scope.} The deployment is one public gateway and one origin, the
-probe set is small and hand-written, and the canary sample is not
-representative. The audit shows that the enforcement path works and that
-the enforcement boundary is real; it is not a shadow-mode trial, a
-generalisation estimate, or a claim that the gate is calibrated.
+\textbf{Scope.} The audit exercises one gateway, one origin, and a small
+hand-written probe set; it demonstrates that the enforcement boundary
+works rather than estimating field generalisation or calibration.
 
 \section{Discussion}\label{discussion}
 
-The evidence supports four claims.
+The findings centre on four architectural and methodological lessons.
+First, \textbf{advice and enforcement authority can be strictly isolated
+at runtime}. The LLM analyst emits playbooks onto an unconsumed log
+channel (\texttt{ruleId: null}), learners and operators can only submit
+candidates, and Layer~1 reads solely \texttt{policy.isActive}. Keeping
+an operator proposal \texttt{observed} in the live proxy trace confirms
+structurally what role diagrams leave informal.
 
-First, the separation of advice from authority is enforceable, and the
-enforcement is visible in the request path. The LLM analyst explains
-alerts and produces playbooks that are written to a log and consumed by
-nothing; the learners propose; the operator proposes; CPPP decides; the
-detector stack reads \texttt{policy.\allowbreak{}is\allowbreak{}Active}. The end-to-end trace
-shows each of those steps with a status code, and the operator proposal
-staying \texttt{observed} is the part that a role diagram cannot show.
+Second, \textbf{formal safety verification gives strong but explicitly
+scoped assurance}. Thirteen invariants hold in TLC, 9/9 TLA+ and 8/8
+JavaScript guard mutants (including transition-monotonicity check
+\texttt{MutantNonStickyHit}) are killed, and both re-implementations
+match under exhaustive enumeration. Against 40 adversarial candidates,
+none promotes without a canary and all 10 poisoned candidates retire on
+their first benign hit. However, a finite canary only refutes false-match
+rates $p \ge 1 - \alpha^{1/N}$; as the inert candidate demonstrates, it
+does not establish utility or catch rare collisions outside the sample.
 
-Second, the protocol's guarantees are real but narrow. Thirteen
-invariants hold over two finite configurations, nine mutants are killed,
-two separate implementations agree, and the audit chain localises
-tampering. The guarantees are safety properties over the transitions,
-not liveness, not rule quality, and not Byzantine agreement. The inert
-rule that passes the canary is the honest statement of the boundary: the
-protocol can certify that a rule did not fire on the canary sample, and
-nothing more.
+Third, \textbf{detector performance is inseparable from evaluation
+protocol and enforcement predicates}. Under identical rows and thresholds,
+split assumptions shift the payload-minus-full gap by +26.17 points on
+CSIC versus +0.73 on SR-BH; in-process ONNX cuts inline p95 from
+3.78 ms (loopback IPC) to 0.654 ms; deterministic dilution drops CSIC
+recall by 10.13 pp while NATRIX survives SQL comments where CRS PL1
+collapses; and the live conjunction predicate trades 58 points of CSIC
+recall for benign suppression. Neither corpus ranking nor probe-suite
+pass rate implies universal state-of-the-art classification.
 
-Third, the adversarial evaluation is a stronger test than the model
-would be. The LLM cannot write policy, so an experiment that fed it
-prompt injections would measure the absence of a code path rather than
-the protocol. Forty adversarial candidates exercise the guards directly:
-illegal shortcuts are rejected, no candidate without canary evidence is
-promoted, and a single benign hit retires a candidate permanently. The
-limitation is that the candidates are synthetic and the clean sample is
-fixed, so the ten promotions among the twenty canary-tested candidates
-include rules the sample did not catch.
-
-Fourth, the detector's measured quality is conditional, and the
-condition is the evaluation protocol. The same rows, the same learner,
-and the same threshold policy give different rankings under P1 and P2,
-and the interaction is 26 points on CSIC against 0.7 on SR-BH. Inline
-cost is 0.336 ms p50 and 0.654 ms p95, an order of magnitude below the
-design budget, because the gate is in process rather than behind a
-transport hop. The deployment audit adds the last condition: the
-enforced decision is a conjunction that costs 58 points of CSIC recall,
-so the block rate on the probe suite is not a detector measurement.
-
-The evidence does not support universal generalisation. ECML reaches
-91.96\% under P1 and misses the accuracy target, P2 fails on CSIC
-(78.85\% at 6.50\% FPR), and the deployment audit's zero-false-positive
-result comes from a predicate rather than from the model. It also does
-not support a claim that NATRIX is state of the art, that the protocol
-improves detection quality, or that the canary sample is representative
-of production traffic.
-
-The practical lesson is that a system which changes its own policy needs
-three things a classifier paper does not: a named authority, an evidence
-standard, and an audit trail. CPPP is one instantiation of those three,
-and the parts that transfer are the shape rather than the constants:
-independent witnesses, an evidence-coupled trial, a permanent failure
-signal, a migration that does not inherit trust, and a retirement path
-that does not require an incident.
+Practically, any self-modifying WAF requires four primitives rather than
+fixed constants: a named sole authority, an evidence-coupled refutable
+canary, trust-resetting migration, and a tamper-evident audit chain.
 
 \section{Limitations}\label{limitations}
 
-\textbf{Protocol scope.} CPPP is a safety layer. It does not establish
-that a promoted rule is useful, well-targeted, or free of bias against a
-population the canary did not sample. The inert-rule result is not an
-edge case; it is the general statement that a finite canary can only
-refute, not confirm. Trust is an integer level, not a calibrated
-reliability estimate, and the tick that retires at the floor can retire
-a rule that is still useful. The model does not cover Byzantine agents,
-Sybil identities, model poisoning, or supply-chain compromise, and the
-audit chain assumes an uncompromised storage root.
+\textbf{Protocol and threat model.} CPPP enforces transition safety, not
+liveness, calibrated reliability, or rule utility (as shown by inert-rule
+admission and useful-rule expiry at trust $\tau$). It assumes
+authenticated non-colluding identities and an intact audit storage root;
+Byzantine agent collusion, Sybil issuance, and model poisoning remain out
+of scope. In the current proxy, automated witnesses \texttt{rules} and
+\texttt{gate} share the same request process rather than isolated replicas.
 
-\textbf{Advisory model.} The LLM analyst's explanations and playbooks
-are not evaluated for correctness or usefulness, and that is deliberate:
-the claim is containment, not advice quality. The analyst stands in for
-any proposer (an LLM, a rules engine, or a human), and the protocol is
-exercised against a stronger proposer that submits arbitrary rules and
-votes. Evaluating explanations would measure a component the enforcement
-path does not consume; the property that matters is that no output of
-the analyst reaches policy without the same guards.
+\textbf{Advisory model and migration.} LLM alert explanations are not
+evaluated for accuracy because the enforcement stack never reads them.
+Importing legacy active rules as \texttt{observed} drops prior learned
+rules until re-validated, requiring staged rollouts on large existing
+rule sets.
 
-\textbf{Migration.} Importing pre-protocol rules as \texttt{observed}
-means a deployment loses learned protection until rules re-earn
-promotion. That is the intended trade, but it is a real operational cost
-and a deployment with a large legacy rule set would need a staged canary
-plan rather than a single boot.
+\textbf{Corpora, splits, and baselines.} CSIC 2010 and ECML 2007 predate
+modern JSON/API workloads; SR-BH 2020 is attack-heavy; WCP 2024 caps
+benign per-site traffic and maps attack paths to \texttt{/}; and label
+ontologies differ. P1 exposes endpoint priors while CSIC P2 fails the
+2\% FPR target (6.50\% full, 4.26\% no-path) and retains path text. The
+2\% operating point was added after the 2026-10-30 internal repository
+plan lock (exploratory rather than preregistered). The RF gate, hashed
+n-gram learner, self-contained char-CNN, and 17-feature generic GBM are
+pinned artefacts rather than tuned SOTA reproductions.
 
-\textbf{Corpus age and construction.} CSIC 2010 and ECML/PKDD 2007 are
-old and were generated against specific applications; their traffic does
-not represent modern APIs, JSON, or cloud-native deployments. SR-BH 2020
-is more modern but attack-dominant, so its prior is not a deployment
-prior. WCP 2024 is the newest corpus, but its legitimate traffic is
-capped per site and is site-clustered, and every malicious row has path
-\texttt{/\allowbreak{}}; only the endpoint-matched subset is reported. The corpora
-use different label ontologies, so a request labelled attack in one
-corpus may be clean in another.
+\textbf{Latency and transformation scope.} Latency reflects
+single-workstation in-process execution excluding synchronous SQLite
+writes, disk logs, TLS termination, and concurrency. Section~\ref{sec:evasion}
+tests bounded non-adaptive operators without verifying post-mutation
+exploitability, and the deployment audit covers three 20-probe runs on one
+gateway.
 
-\textbf{Split protocol and threshold selection.} P1 allows the same
-endpoint in training and test. That is realistic for a WAF but inflates
-performance relative to an unseen-endpoint deployment. P2 is the bound,
-and it fails on CSIC; it removes endpoint identity but not the path
-string, so it is not a payload-only protocol. The 2\% operating point
-was added after the plan was frozen, so the headline comparison is a
-post-freeze analysis, not a confirmatory test.
-
-\textbf{Learner configuration.} The forest is pinned to the shipped
-configuration, which is not tuned for these corpora. A tuned forest
-might improve accuracy but would no longer be the deployed artifact. The
-lexical baseline is a standard hashed n-gram learner and the char-CNN a
-self-contained reference; neither reproduces a named system.
-
-\textbf{Latency and adversarial scope.} The benchmark is a
-single-workstation component measurement. It excludes synchronous SQLite
-writes, disk logging, and containment side effects, and it does not
-measure concurrency, a load balancer, or TLS termination. The p95 is a
-component result, not a service-level guarantee. The poisoning harness
-is a policy-module experiment over a fixed synthetic corpus, and the
-deployment audit is three runs of ten attack and ten benign probes on
-one gateway.
-
-\textbf{What evidence would settle the open claims.} A shadow-mode trial
-that scores live traffic without enforcing, over a pre-registered window
-with a labelled audit sample, a fixed FPR ceiling, and an automatic
-rollback rule would settle deployment behaviour; the claim survives only
-if endpoint-disjoint FPR stays within the budget and no feature
-direction reverses. A query-budgeted black-box search against the
-deployed gate, scored at the same FPR, would settle adaptive robustness.
-A utility-threshold extension of CPPP, with a labelled evaluation set
-and a measured precision floor, would turn the safety layer into a
-quality gate; the inert-rule result is the argument for building it.
-Until such evidence exists, the paper claims protocol safety,
-enforcement, and auditability, not detector superiority.
+\textbf{Settling open claims.} Production generalisation requires a
+multi-week shadow trial with labelled sampling, a fixed FPR ceiling, and
+automatic rollback; adaptive robustness requires a query-budgeted
+black-box adversary scored at matched FPR; and turning CPPP into a
+quality gate requires pairing the canary with a labelled precision floor.
 
 \section{Conclusion}\label{conclusion}
 
-The contribution is an architecture and a protocol, not a classifier. A
-generative model sits in the loop and cannot change enforcement; a
-deterministic stack decides every verdict; and the only bridge from
-learned advice to policy is a model-checked protocol with quorum, trust,
-a canary that fails permanently on one benign hit, and a migration that
-demotes rather than inherits. The protocol is specified in TLA+, checked
-over thirteen invariants in two configurations, with nine of nine
-mutants killed, re-implemented twice, and enforced in the shipped proxy:
-two sightings open a canary, fifty clean observations promote a
-signature, the next sighting is blocked by the learned rule, and an
-operator proposal stays a candidate. Forty adversarial candidates
-confirm that no single witness and no canary hit reaches enforcement,
-and the audit chain localises a tampered row. The bound is explicit and
-measured: an inert rule passes, because the protocol is a safety layer
-rather than a quality oracle.
-
-The detector itself is reported with its conditions attached. Under a
-deployment-like split a lexical full-request baseline is stronger on all
-three corpora; under an endpoint-disjoint split it collapses on CSIC
-while its payload view holds, and on SR-BH the payload view collapses
-instead. The interaction is 26 points on CSIC and 0.7 on SR-BH, so a
-single-protocol comparison cannot identify a usable detector. Inline
-cost is 0.336 ms p50 and 0.654 ms p95 over 9,700 requests, and the
-deployment audit shows the enforced decision is a conjunction that
-trades 58 points of CSIC recall for zero false positives on the probe
-suite. The reusable output is the shape: name the authority, require
-independent evidence, make the trial refutable, never inherit trust, and
-keep the audit trail.
+The primary contribution of NATRIX is structural containment: a
+generative model advises asynchronously without write authority, a
+deterministic inline stack decides every verdict at 0.336 ms median and
+0.654 ms p95, and the Candidate Policy Promotion Protocol governs every
+policy update through quorum, integer trust, atomic tick retirement,
+demoted legacy migration, and permanent single-hit canary failure. Both
+TLA+ checking (13 invariants, 9/9 mutants) and dual executable
+re-implementations (10 Python property tests, 25 JavaScript tests, 13
+store checks) match runtime proxy enforcement, retiring 10/10 poisoned
+candidates while leaving operator proposals unenforced until
+corroborated. Across four corpora, detector rankings invert between P1
+and P2 splits (+26.17 points on CSIC), non-adaptive dilution reduces
+recall by 10.13 pp, and live safety relies on a recall-limiting
+conjunction---showing why inline defence requires verified promotion
+governance alongside detector scoring.
 
 \section*{Data availability}\label{data-availability}
 \addcontentsline{toc}{section}{Data availability}
 
-The datasets are public research corpora. CSIC 2010 is available from
-the Information Security Institute, Spanish National Research Council.
-ECML/PKDD 2007 is available from the challenge archive. SR-BH 2020 and
-the OpenAppSec WAF Comparison corpus are available from their respective
-public repositories. The manifest, checksums, and preprocessing counts
-are in \texttt{data/\allowbreak{}manifest.\allowbreak{}json} and
-\texttt{data/\allowbreak{}processed/\allowbreak{}*/\allowbreak{}*\_\allowbreak{}summary.\allowbreak{}json}. An archived copy of the code
-and result files is available at
-https://doi.org/10.5281/zenodo.24435601, a concept DOI that resolves to
-the latest archived version. The corpora themselves are third-party and
-are not redistributed; the deposit contains the manifest, checksums, and
-derived result files.
+All datasets are public HTTP corpora (CSIC 2010 from CSIC ISI, ECML/PKDD
+2007 from the challenge archive, and SR-BH 2020 and OpenAppSec WCP 2024
+from their public repositories). The repository archive at
+\url{https://doi.org/10.5281/zenodo.24435601} (concept DOI resolving to
+the latest version) provides preprocessing manifests, checksums, and
+derived result files without redistributing third-party raw corpora.
 
 \section*{Code availability}\label{code-availability}
 \addcontentsline{toc}{section}{Code availability}
 
-A reproducibility package containing the feature extractor, the policy
-authority and its tests, the TLA+ specification, the mutation harness,
-the experiment scripts, the ONNX export, result files, and manuscript
-build is available at
+The reproducibility artefact---feature extractor, policy authority and
+tests, TLA+ specification, mutation harness, ONNX export, experiment queue
+(\texttt{experiments/\allowbreak{}run\_all.ps1}), locked plan
+(\texttt{protocol/}), and manuscript build---is hosted at
 \url{https://github.com/NameetAhire/natrix-auditable} and archived on
-Zenodo \cite{natrix_artifact}. The experiment queue is
-\texttt{experiments/\allowbreak{}run\_\allowbreak{}all.\allowbreak{}ps1}; the analysis plan and deviations are
-in \texttt{protocol/\allowbreak{}}; the tables and figures are generated from the
-result files.
+Zenodo \cite{natrix_artifact}.
 
 \section*{Ethics statement}\label{ethics-statement}
 \addcontentsline{toc}{section}{Ethics statement}
@@ -1663,7 +1373,7 @@ OpenAppSec legitimate sample is used only for false-positive evaluation.
 \section*{CRediT author statement}\label{credit-author-statement}
 \addcontentsline{toc}{section}{CRediT author statement}
 
-\textbf{Ahire Nameet Sudam:} Conceptualization, Methodology, Software,
+\textbf{Nameet Sudam Ahire:} Conceptualization, Methodology, Software,
 Formal analysis, Investigation, Data curation, Writing - original draft,
 Visualization. \textbf{D. D. Ambawade:} Supervision, Methodology,
 Validation, Writing - review and editing.
@@ -1700,62 +1410,148 @@ in the public, commercial, or not-for-profit sectors.
 The authors thank the maintainers of the public HTTP corpora and the
 OpenAppSec project for making their data available for research.
 
-\section*{Appendix A. Reporting
-checklist}\label{appendix-a.-reporting-checklist}
-\addcontentsline{toc}{section}{Appendix A. Reporting checklist}
-
-The paper's reusable output is a reporting protocol, not only a result.
-Each item below corresponds to a measurement in this paper, and each is
-something the HTTP-detection literature usually leaves implicit.
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Name the authority.} State which component may change
-  enforcement, which may only propose, and what evidence a promotion
-  needs. A role diagram is not an authority graph.
-\item
-  \textbf{Report the promotion evidence, not only the outcome.} A rule
-  that is active should have a recorded quorum, trust value, canary
-  length, and hit count. Without them, ``the system learned a rule'' is
-  unfalsifiable.
-\item
-  \textbf{Make the trial refutable.} A canary that cannot fail is a
-  delay, not a test. State the observation count, the hit definition,
-  and whether a hit is permanent.
-\item
-  \textbf{Do not inherit trust on migration.} A pre-protocol active rule
-  is evidence that the rule existed, not that it passed. Report the
-  demotion and its operational cost.
-\item
-  \textbf{Report the audit chain and a tamper test.} An append-only log
-  that has never been tampered with in a test is an untested claim.
-\item
-  \textbf{Name the split protocol.} State P1 (deployment-like, endpoints
-  may recur) or P2 (endpoint-disjoint). A number without this label is
-  not interpretable, because the two protocols can differ by 26 points
-  on the same rows.
-\item
-  \textbf{Report the view baselines.} Give endpoint-only and
-  payload-only results next to the full-request result. The gap between
-  them is the size of the prior, and it is cheap to compute.
-\item
-  \textbf{Report the enforcement rule, not only the score.} A detector's
-  operating point is the predicate that produces the block decision. The
-  audit in this paper found the score and the predicate disagreeing on
-  every benign probe.
-\item
-  \textbf{Report latency with the harness.} Say whether the measurement
-  includes a transport hop, give the request count and warm-up, and say
-  what was excluded. Inference time alone is not an inline budget.
-\item
-  \textbf{Report the negative results in the same table.} A claim is
-  only checkable if the rows where the proposed system loses are
-  visible.
-\end{enumerate}
-
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}
+
+\appendix
+\clearpage
+\makeatletter
+\renewcommand{\thetable}{\Alph{section}.\arabic{table}}
+\@addtoreset{table}{section}
+\makeatother
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\setcounter{totalnumber}{4}
+
+\section{Feature contract and runtime isolation}\label{sec:app-contracts}
+
+Table~\ref{tab:feature-contract} specifies the 22-D \texttt{v3} contract
+(\(P\): first 8,192 code points of \texttt{path?query+" "+body};
+\(D(P) = \texttt{lower}(P) + \text{`` ''} + \texttt{lower}(\texttt{unquote}(P))\);
+ratios rounded to 4 decimals). Zero-valued
+\texttt{param\_\allowbreak{}pollution\_\allowbreak{}count} and
+\texttt{html\_\allowbreak{}tag\_\allowbreak{}density} drop in exploratory
+\texttt{v4}; generic 17-D \texttt{GBM} uses keyword-free shape descriptors
+(method id, lengths, slash depth, param counts, ratios, entropy, longest
+token, mean value length, query/body flags). Layer~0.5 caches
+\texttt{lower(P)} as \texttt{natrix\allowbreak{}Feature\allowbreak{}Payload}
+for shared Layer~1 and learner reads (\texttt{learn\allowbreak{}Signature},
+\texttt{learn\allowbreak{}User\allowbreak{}Agent},
+\texttt{learn\allowbreak{}Subnet}), while \texttt{llm\_assistant.js}
+writes log-only events (\texttt{soc:llm\_analysis}, \texttt{ruleId: null}).
+
+\begin{table}[htb!]
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.00}
+\setlength{\tabcolsep}{2.5pt}
+\caption{Shipped 22-dimensional request feature contract (\texttt{v3}).
+\texttt{Ver.}: version; \texttt{Src}: \texttt{P}=path, \texttt{Q}=query,
+\texttt{B}=body, \texttt{UA}=User-Agent, \texttt{M}=method;
+\texttt{Ret.}: retained in safety tests.}\label{tab:feature-contract}
+
+\vspace{3pt}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0550}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1150}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0680}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0550}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3870}}@{}}
+\toprule
+feature & Ver. & group & Src & Ret. & definition \\
+\midrule
+\texttt{payload\_length} & v1 & shape & P,Q,B & no & \(|P|\), target + body (\(\le 8{,}192\) code pts) \\
+\texttt{shannon\_entropy} & v1 & shape & P,Q,B & no & \(-\Sigma_i\, p_i \log_2 p_i\) over chars in \(P\) \\
+\texttt{special\_char\_ratio} & v1 & shape & P,Q,B & no & non-ASCII-alnum, non-space \(/ |P|\) \\
+\texttt{digit\_ratio} & v1 & shape & P,Q,B & no & ASCII digits \texttt{0--9} \(/ |P|\) \\
+\texttt{uppercase\_ratio} & v1 & shape & P,Q,B & no & ASCII letters \texttt{A--Z} \(/ |P|\) \\
+\texttt{token\_count} & v1 & shape & P,Q,B & no & whitespace-split tokens in \(P\) \\
+\texttt{sql\_keyword\_score} & v1 & signature & P,Q,B & yes & hits among 12 SQL tokens in \(D(P)\) \\
+\texttt{xss\_keyword\_score} & v1 & signature & P,Q,B & yes & hits among 9 XSS tokens in \(D(P)\) \\
+\texttt{path\_traversal\_score} & v1 & signature & P,Q,B & yes & hits: 6 traversal tokens in \(D(P)\) \\
+\texttt{user\_agent\_anomaly} & v1 & signature & UA & yes & flag: 16 scanner tokens in \texttt{lower(UA)} \\
+\texttt{command\_injection\_score} & v2 & evasion & P,Q,B & yes & hits: 7 shell regex patterns in \(D(P)\) \\
+\texttt{hex\_encoding\_ratio} & v2 & evasion & P,Q,B & no & \texttt{\%XX}, \texttt{\textbackslash xXX}, \texttt{\textbackslash uXXXX} chars \(/ |P|\) \\
+\texttt{null\_byte\_score} & v2 & evasion & P,Q,B & yes & flag: \texttt{\%00}, \texttt{\textbackslash x00}, \texttt{\textbackslash 0}, or NUL in \(P\) \\
+\texttt{param\_pollution\_count} & v2 & structural & P,Q,B & no & duplicate \texttt{key=} parameter count in \(P\) \\
+\texttt{html\_tag\_density} & v2 & structural & P,Q,B & no & HTML/XML/SVG tags \(/ \texttt{token\_count}\) \\
+\texttt{request\_method\_risk} & v2 & behavioral & M & yes & \texttt{GET}:0.1, \texttt{POST}:0.4, \texttt{PUT}:0.6, \texttt{TRACE}:1.0 \\
+\texttt{suspicious\_extension\_flag} & v3 & lexical & P & no & flag: 17 backup/config suffixes pre-\texttt{?} \\
+\texttt{quote\_count} & v3 & lexical & P,Q,B & no & count of \texttt{'}, \texttt{"}, \texttt{\%27}, \texttt{\%22} in \texttt{lower(P)} \\
+\texttt{angle\_count} & v3 & lexical & P,Q,B & no & count of \texttt{<}, \texttt{>}, \texttt{\%3c}, \texttt{\%3e} in \texttt{lower(P)} \\
+\texttt{double\_escape\_count} & v3 & lexical & P,Q,B & no & \texttt{\%25[0-9a-fA-F]\{2\}} count in \texttt{lower(P)} \\
+\texttt{max\_value\_special\_ratio} & v3 & lexical & Q,B & no & max special-char ratio (Q/B values) \\
+\texttt{max\_value\_length} & v3 & lexical & Q,B & no & max decoded value length (Q/B pairs) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+\section{Formal specification of CPPP}\label{sec:app-formal}
+
+Table~\ref{tab:cppp-spec} states the TLA+ transition system and 13
+safety invariants verified in \texttt{artifacts/\allowbreak{}formal/\allowbreak{}Cppp.tla}
+over constants \(\text{Agents}\), \(\text{PolicyAgent}\), \(\text{Rules}\),
+\(\text{LegacyRules}\), quorum \(K\), trust floor \(\tau\), ceiling
+\(\text{MaxTrust}\), and canary length \(\text{CanaryObs}\), starting
+from \texttt{observed}, zero trust, empty votes/audit/active/imported,
+clean canary flags, and \(\texttt{legacyPolicy} = \text{LegacyRules}\).
+
+\begin{table}[htb!]
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.01}
+\setlength{\tabcolsep}{2.5pt}
+\caption{TLA+ transition system and checked safety invariants from
+\texttt{Cppp.tla} (primed variables denote next-state values;
+unmentioned components remain unchanged).}\label{tab:cppp-spec}
+\begin{minipage}{\linewidth}
+\smallskip
+\noindent\textbf{A. Actions, enabling guards, and effects}\par\smallskip
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3800}}@{}}
+\toprule
+action & enabling guard & next-state update \\
+\midrule
+\(\text{Validate}(a,r)\) & \(a\in\text{Ag},\ r\notin\text{leg},\ s[r]\in\{\text{obs},\text{can}\}\) & \(\text{votes}'[r]{=}\text{votes}[r]\cup\{a\}\); \(\text{trust}'[r]{=}\min(\text{MaxT},\text{trust}[r]{+}1)\) \\
+\(\text{SeedTrust}(r)\) & \(r\notin\text{leg},\ s[r]=\text{obs},\ \text{trust}[r]<\tau\) & \(\text{trust}'[r]=\tau\) (no vote added) \\
+\(\text{StartCanary}(r)\) & \(r\notin\text{leg},\ s[r]=\text{obs},\ |\text{votes}[r]|\ge K,\ \text{trust}[r]\ge\tau\) & \(s'[r]=\text{canary}\) \\
+\(\text{ImportLegacy}(r)\) & \(r\in\text{leg},\ s[r]=\text{obs}\) & move \(r\) to \(\text{imp}\cup\text{aud}\setminus\text{leg}\setminus\text{act}\); reset state \\
+\(\text{ObserveCanary}(r,h)\) & \(s[r]=\text{can},\ \text{seen}[r]<\text{CanObs},\ h\in\{\text{T},\text{F}\}\) & \(\text{seen}'[r]{=}\text{seen}[r]+1,\ \text{hit}'[r]{=}\text{hit}[r]\lor h\) \\
+\(\text{PassCanary}(r)\) & \(s[r]=\text{can},\ |\text{votes}[r]|\ge K,\ \text{trust}[r]\ge\tau,\ \text{seen}[r]\ge\text{CanObs},\ \neg\text{hit}[r]\) & \(\text{passed}'[r]=\text{TRUE}\) \\
+\(\text{Promote}(a,r)\) & \(a=\text{PolAg},\ s[r]=\text{can},\ \text{passed}[r],\ |\text{votes}[r]|\ge K,\ \text{trust}[r]\ge\tau\) & \(s'[r]=\text{prom},\ \text{act}'{=}\text{act}\cup\{r\},\ \text{aud}'{=}\text{aud}\cup\{r\}\) \\
+\(\text{Retire}(r)\) & \(s[r]\in\{\text{canary},\ \text{promoted}\}\) & \(s'[r]=\text{retired},\ \text{active}'=\text{active}\setminus\{r\}\) \\
+\(\text{Reject}(r)\) & \(r\notin\text{leg},\ s[r]=\text{obs}\) & \(s'[r]=\text{rejected}\) \\
+\(\text{Tick}\) & \(\text{TRUE}\) (scheduler step) & if \(s[r]=\text{prom}\land \text{trust}[r]\le\tau\) retire, zero trust, drop from \(\text{act}'\); else \(\max(0,\text{trust}[r]{-}1)\) \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\textbf{B. Thirteen checked safety invariants (modulo \texttt{TypeOK})}\par\smallskip
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3950}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6050}}@{}}
+\toprule
+invariant & formal predicate \\
+\midrule
+\texttt{NoPromotionWithoutCanary} & \(\forall r\in\text{Rules}:\ \text{state}[r]=\text{promoted}\implies \text{canaryPassed}[r]\) \\
+\texttt{NoPromotionWithoutQuorum} & \(\forall r\in\text{Rules}:\ \text{state}[r]=\text{promoted}\implies |\text{votes}[r]|\ge K\) \\
+\texttt{NoPromotionWithoutTrust} & \(\forall r\in\text{Rules}:\ \text{state}[r]=\text{promoted}\implies \text{trust}[r]\ge\tau\) \\
+\texttt{NoPromotion\allowbreak{}WithoutObservations} & \(\forall r\in\text{Rules}:\ \text{state}[r]=\text{promoted}\implies \text{canarySeen}[r]\ge\text{CanaryObs}\) \\
+\texttt{NoPromotionWithCanaryHit} & \(\forall r\in\text{Rules}:\ \text{state}[r]=\text{promoted}\implies \neg\text{canaryHit}[r]\) \\
+\texttt{ActiveImpliesAudited} & \(\text{activePolicy}\subseteq\text{audit}\) \\
+\texttt{RetiredNotActive} & \(\forall r\in\text{Rules}:\ \text{state}[r]=\text{retired}\implies r\notin\text{activePolicy}\) \\
+\texttt{NoDirectPromotion} & \(\forall r\in\text{Rules}:\ r\in\text{activePolicy}\implies \text{canaryPassed}[r]\) \\
+\texttt{LegacyQuarantined} & \(\forall r\in\text{legacyPolicy}:\ \text{state}[r]=\text{observed}\land\text{trust}[r]=0\land\text{votes}[r]=\emptyset\) \\
+\texttt{LegacyNotAlsoActive} & \(\text{legacyPolicy}\cap\text{activePolicy}=\emptyset\) \\
+\texttt{ImportedAudited} & \(\text{imported}\subseteq\text{audit}\) \\
+\texttt{Imported\allowbreak{}NotActiveUntilPromoted} & \(\forall r\in\text{imported}:\ r\in\text{activePolicy}\implies \text{canaryPassed}[r]\) \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
 
 \end{document}

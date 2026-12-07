@@ -6,12 +6,16 @@ This archive is the artifact for:
 > Attack Detection.** Nameet Sudam Ahire and D. D. Ambawade. Submitted to the
 > *Journal of Information Security and Applications*, 2026.
 
-Version 1.1.4 corrects the property-test count (10, matching Table 1 and the
-artifact), tightens one citation paraphrase, adds the canary-release positioning
-and the quorum-identity assumption, and de-scopes the advisory model explicitly.
-No code or measured result changed. Version 1.1.3 corrected the two diagrams and
-the page layout; 1.1.2 corrected the manuscript text in 1.1.1. Earlier versions
-remain archived; nothing in them is cited here.
+Version 1.1.5 updates the 33-page JISA manuscript build (`NATRIX_jisa.pdf`,
+33 references), adds `Table 8` (bounded syntactic transformation sensitivity)
+plus `Appendices A--B` (`Table A.1` 22-D feature contract and `Table B.1` TLA+
+transition/invariant definitions), clarifies `Section 7` Panel C separation
+and `Section 8.1` CNN/GBM baselines, removes the redundant reporting-checklist
+appendix, and aligns author/UK-English conventions; no proxy policy code or
+underlying experimental run changed. Version 1.1.4 corrected the property-test
+count (10), tightened one citation paraphrase, added canary-release
+positioning and quorum-identity assumption, and de-scoped the advisory model.
+Earlier versions remain archived; nothing in them is cited here.
 
 ## 1. Scope and status
 
@@ -170,7 +174,10 @@ wide tables. `NATRIX_jisa.pdf` in this package is the built output.
 | Table 5, matched operating points | cross-fitted evaluation | `experiments/results/{baselines,corpora,learners,transfer}/` |
 | Table 6, view ablation | five-view evaluation | `experiments/results/ablation_csic/`, `baselines/` |
 | Table 7, latency | in-process ONNX benchmark | `experiments/results/latency/latency_report.json` |
-| Table 8, deployment boundary | offline boundary analysis | `experiments/results/deployment_boundary/deployment_boundary.json` |
+| Table 8, bounded transformation sensitivity | non-adaptive CSIC P1 mutations & v3-D | `experiments/results/adversarial/{natrix_evasion,crs_evasion,dilution_resistant}.json` |
+| Table 9, deployment boundary | offline boundary analysis | `experiments/results/deployment_boundary/deployment_boundary.json` |
+| Table A.1, 22-D feature contract | shipped extractor schema | `Ai-Agent/models/feature_contract.json`, `tables/feature_contract.md` |
+| Table B.1, TLA+ transitions and invariants | formal specification | `artifacts/formal/Cppp.tla`, `tables/cppp_spec.md` |
 | Figure 1, architecture | authored | `figures/architecture.png` |
 | Figure 2, CPPP lifecycle | authored from `Cppp.tla` | `figures/cppp_states.png` |
 | Figures 3-5 | evaluation results | `experiments/results/`, `figures/revision_*.png`, `figures/latency_ecdf.png` |
